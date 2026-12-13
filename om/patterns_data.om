@@ -1,0 +1,570 @@
+om2
+note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note patterns_data.om -- Auto-generated self-verifying Pure Seeded OM-2 OMPT01 pattern module.
+
+const OMPT_TOTAL_WORDS ulong 196
+const OMPT_TOTAL_BYTES ulong 1568
+const OMPT_PAY_BYTES ulong 1536
+const OMPT_MAGIC ulong 0x0000313054504d4f
+
+global ompt_words ulong 196
+global sha_st uint 8
+global sha_k uint 64
+global sha_w uint 64
+global sha_blk uchar 64
+global sha_out uchar 32
+global sha_cnt ulong 1
+global sha_blen ulong 1
+global ob uchar 1024
+global ob_len ulong 1
+global dg uchar 24
+
+text hexch "0123456789abcdef"
+text t_ok "OMPT01_DATA_SELF_VERIFY PASS n_patterns="
+text t_ed " n_edges="
+text t_by " total_bytes="
+text t_gr5 " gr5_param="
+text t_gr6 " gr6_param="
+text t_sh " payload_sha256="
+text t_fs " file_sha256="
+text t_no "OMPT01_DATA_SELF_VERIFY FAIL\n"
+
+fn ompt_init to void
+  put ompt_words 0 ulong 0x0000313054504d4f
+  put ompt_words 1 ulong 0x0000000f00000001
+  put ompt_words 2 ulong 0x0000000a00000009
+  put ompt_words 3 ulong 0x000000000000000f
+  put ompt_words 4 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 5 ulong 0x95d4390a7464cb55
+  put ompt_words 6 ulong 0x0000000000000600
+  put ompt_words 7 ulong 0x0000000000000000
+  put ompt_words 8 ulong 0x0031000100000001
+  put ompt_words 9 ulong 0x00010001000f0004
+  put ompt_words 10 ulong 0x0000000000000055
+  put ompt_words 11 ulong 0x00000000000002c9
+  put ompt_words 12 ulong 0x0000000000000d76
+  put ompt_words 13 ulong 0x0000000000000050
+  put ompt_words 14 ulong 0x00000000000002ac
+  put ompt_words 15 ulong 0x0000000300000001
+  put ompt_words 16 ulong 0x0000000000000320
+  put ompt_words 17 ulong 0x00000000000003e8
+  put ompt_words 18 ulong 0x000003c000010001
+  put ompt_words 19 ulong 0x4983ddf15f4bfa22
+  put ompt_words 20 ulong 0xb461321672c90b59
+  put ompt_words 21 ulong 0x94318b8e3f80a147
+  put ompt_words 22 ulong 0x454d5f53565f504f
+  put ompt_words 23 ulong 0x000000474e494e41
+  put ompt_words 24 ulong 0x0033000200000002
+  put ompt_words 25 ulong 0x00010001000f0004
+  put ompt_words 26 ulong 0x000000000000006a
+  put ompt_words 27 ulong 0x0000000000000030
+  put ompt_words 28 ulong 0x000000000000003f
+  put ompt_words 29 ulong 0x00000000000003dc
+  put ompt_words 30 ulong 0x0000000000000002
+  put ompt_words 31 ulong 0x0000004400000002
+  put ompt_words 32 ulong 0x0000000000000352
+  put ompt_words 33 ulong 0x00000000000003e8
+  put ompt_words 34 ulong 0x000003b600010001
+  put ompt_words 35 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 36 ulong 0x95d4390a7464cb55
+  put ompt_words 37 ulong 0x726564756e640002
+  put ompt_words 38 ulong 0x435f444e55444552
+  put ompt_words 39 ulong 0x0053534552504d4f
+  put ompt_words 40 ulong 0x0033000300000003
+  put ompt_words 41 ulong 0x00010001000f0004
+  put ompt_words 42 ulong 0x00000000000003e8
+  put ompt_words 43 ulong 0x0000000000000003
+  put ompt_words 44 ulong 0x0000000000000003
+  put ompt_words 45 ulong 0x0000000000000002
+  put ompt_words 46 ulong 0x000000000000034a
+  put ompt_words 47 ulong 0x0000000200000003
+  put ompt_words 48 ulong 0x0000000000000320
+  put ompt_words 49 ulong 0x00000000000003e8
+  put ompt_words 50 ulong 0x000003ac00010002
+  put ompt_words 51 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 52 ulong 0x95d4390a7464cb55
+  put ompt_words 53 ulong 0x7370696e65000003
+  put ompt_words 54 ulong 0x535f444552414853
+  put ompt_words 55 ulong 0x00000000454e4950
+  put ompt_words 56 ulong 0x0033000400000004
+  put ompt_words 57 ulong 0x00010001000f0004
+  put ompt_words 58 ulong 0x00000000000002e4
+  put ompt_words 59 ulong 0x00000000000002ee
+  put ompt_words 60 ulong 0x00000000000000ff
+  put ompt_words 61 ulong 0x0000000000000041
+  put ompt_words 62 ulong 0x0000000000000000
+  put ompt_words 63 ulong 0x0000000100000004
+  put ompt_words 64 ulong 0x0000000000000000
+  put ompt_words 65 ulong 0x00000000000003e8
+  put ompt_words 66 ulong 0x000003d400040001
+  put ompt_words 67 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 68 ulong 0x95d4390a7464cb55
+  put ompt_words 69 ulong 0x6f6d696130310004
+  put ompt_words 70 ulong 0x4f5f313041494d4f
+  put ompt_words 71 ulong 0x000000474f485452
+  put ompt_words 72 ulong 0x0033000500000005
+  put ompt_words 73 ulong 0x0001000100070004
+  put ompt_words 74 ulong 0x00000000000002ee
+  put ompt_words 75 ulong 0x0000000000000030
+  put ompt_words 76 ulong 0x0000000000000080
+  put ompt_words 77 ulong 0x0000000000000400
+  put ompt_words 78 ulong 0x0000000000000341
+  put ompt_words 79 ulong 0x0000040000000005
+  put ompt_words 80 ulong 0x0000000000000400
+  put ompt_words 81 ulong 0x8000000000000000
+  put ompt_words 82 ulong 0x000003b600010000
+  put ompt_words 83 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 84 ulong 0x95d4390a7464cb55
+  put ompt_words 85 ulong 0x686f72697a6e0005
+  put ompt_words 86 ulong 0x454e454c54544f42
+  put ompt_words 87 ulong 0x5a49524f485f4b43
+  put ompt_words 88 ulong 0x0073000600000006
+  put ompt_words 89 ulong 0x00010001000f0008
+  put ompt_words 90 ulong 0x00000000000003e8
+  put ompt_words 91 ulong 0x00000000000003e8
+  put ompt_words 92 ulong 0x0000000000000016
+  put ompt_words 93 ulong 0x0000000000000016
+  put ompt_words 94 ulong 0x0000000000000006
+  put ompt_words 95 ulong 0x0000000100000006
+  put ompt_words 96 ulong 0x00000000000001f4
+  put ompt_words 97 ulong 0x00000000000003e8
+  put ompt_words 98 ulong 0x000003de00010001
+  put ompt_words 99 ulong 0x7f871607f0206e58
+  put ompt_words 100 ulong 0xbd8ae00c0704eafd
+  put ompt_words 101 ulong 0x6d61736b6f700006
+  put ompt_words 102 ulong 0x414d5f4c41544f54
+  put ompt_words 103 ulong 0x000000504f5f4b53
+  put ompt_words 104 ulong 0x0073000600000007
+  put ompt_words 105 ulong 0x0001000100070004
+  put ompt_words 106 ulong 0x000000000000004e
+  put ompt_words 107 ulong 0x00000000000002c9
+  put ompt_words 108 ulong 0x0000000000000317
+  put ompt_words 109 ulong 0x0000000000000008
+  put ompt_words 110 ulong 0x0000000000000008
+  put ompt_words 111 ulong 0x0000000200000007
+  put ompt_words 112 ulong 0x0000000000000000
+  put ompt_words 113 ulong 0x8000000000000000
+  put ompt_words 114 ulong 0x000003ac00040000
+  put ompt_words 115 ulong 0x4983ddf15f4bfa22
+  put ompt_words 116 ulong 0xb461321672c90b59
+  put ompt_words 117 ulong 0x6a570007d157b101
+  put ompt_words 118 ulong 0x545349445f545341
+  put ompt_words 119 ulong 0x00444c425f424952
+  put ompt_words 120 ulong 0x0073000700000008
+  put ompt_words 121 ulong 0x00010001000f0004
+  put ompt_words 122 ulong 0x000000000000008b
+  put ompt_words 123 ulong 0x000000000000006f
+  put ompt_words 124 ulong 0x00000000000000fa
+  put ompt_words 125 ulong 0x0000000000000001
+  put ompt_words 126 ulong 0x00000000000000ab
+  put ompt_words 127 ulong 0x000000ab00000008
+  put ompt_words 128 ulong 0x0000000000000001
+  put ompt_words 129 ulong 0x0000000000000003
+  put ompt_words 130 ulong 0x0000039800010001
+  put ompt_words 131 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 132 ulong 0x95d4390a7464cb55
+  put ompt_words 133 ulong 0x636c696666000008
+  put ompt_words 134 ulong 0x4c42415f4c415544
+  put ompt_words 135 ulong 0x00004646494c435f
+  put ompt_words 136 ulong 0x0073000700000009
+  put ompt_words 137 ulong 0x0001000100070004
+  put ompt_words 138 ulong 0x0000000000001809
+  put ompt_words 139 ulong 0x0000000000000d4b
+  put ompt_words 140 ulong 0x0000000000000229
+  put ompt_words 141 ulong 0x000000000000004a
+  put ompt_words 142 ulong 0x0000000000000398
+  put ompt_words 143 ulong 0x0000022900000009
+  put ompt_words 144 ulong 0x0000000000000d4b
+  put ompt_words 145 ulong 0x8000000000000000
+  put ompt_words 146 ulong 0x000003a200050000
+  put ompt_words 147 ulong 0x4983ddf15f4bfa22
+  put ompt_words 148 ulong 0xb461321672c90b59
+  put ompt_words 149 ulong 0x7363616c65000009
+  put ompt_words 150 ulong 0x4f4e5f454c414353
+  put ompt_words 151 ulong 0x0000004e41454d5f
+  put ompt_words 152 ulong 0x0000000700000001
+  put ompt_words 153 ulong 0x0000005500000001
+  put ompt_words 154 ulong 0x4983ddf15f4bfa22
+  put ompt_words 155 ulong 0x0000000000000000
+  put ompt_words 156 ulong 0x0000000100000007
+  put ompt_words 157 ulong 0x0000004e00000003
+  put ompt_words 158 ulong 0x4983ddf15f4bfa22
+  put ompt_words 159 ulong 0x0000000000000000
+  put ompt_words 160 ulong 0x0000000100000009
+  put ompt_words 161 ulong 0x0000180900000003
+  put ompt_words 162 ulong 0x4983ddf15f4bfa22
+  put ompt_words 163 ulong 0x0000000000000000
+  put ompt_words 164 ulong 0x0000000800000002
+  put ompt_words 165 ulong 0x000003dc00000001
+  put ompt_words 166 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 167 ulong 0x0000000000000000
+  put ompt_words 168 ulong 0x0000000400000003
+  put ompt_words 169 ulong 0x0000034a00000001
+  put ompt_words 170 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 171 ulong 0x0000000000000000
+  put ompt_words 172 ulong 0x0000000300000004
+  put ompt_words 173 ulong 0x000002e400000002
+  put ompt_words 174 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 175 ulong 0x0000000000000000
+  put ompt_words 176 ulong 0x0000000200000005
+  put ompt_words 177 ulong 0x0000040000000004
+  put ompt_words 178 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 179 ulong 0x0000000000000000
+  put ompt_words 180 ulong 0x0000000600000001
+  put ompt_words 181 ulong 0x000003e800000001
+  put ompt_words 182 ulong 0x7f871607f0206e58
+  put ompt_words 183 ulong 0x0000000000000000
+  put ompt_words 184 ulong 0x0000000600000004
+  put ompt_words 185 ulong 0x000002e400000002
+  put ompt_words 186 ulong 0x7f871607f0206e58
+  put ompt_words 187 ulong 0x0000000000000000
+  put ompt_words 188 ulong 0x0000000400000008
+  put ompt_words 189 ulong 0x0000008b00000002
+  put ompt_words 190 ulong 0x76caa2c7fec2dfd6
+  put ompt_words 191 ulong 0x0000000000000000
+  put ompt_words 192 ulong 0xd7f1fae4e7c19e5c
+  put ompt_words 193 ulong 0x09d84bd7e0585cfe
+  put ompt_words 194 ulong 0xf3c30e3308e1a866
+  put ompt_words 195 ulong 0xfc9e3f78ffe3d3d6
+end
+
+fn ompt_count to ulong
+  ret and get ompt_words 2 ulong 0xffffffff
+end
+
+fn ompt_edge_count to ulong
+  ret shr get ompt_words 2 32
+end
+
+fn ompt_word idx ulong to ulong
+  if lt idx OMPT_TOTAL_WORDS
+    ret get ompt_words idx
+  end
+  ret ulong 0
+end
+
+fn ompt_pat_word pidx ulong fidx ulong to ulong
+  np = ompt_count
+  if lt pidx np
+    if lt fidx ulong 16
+      ret ompt_word add ulong 8 add mul pidx ulong 16 fidx
+    end
+  end
+  ret ulong 0
+end
+
+fn ompt_guardrail_code pat_id ulong to ulong
+  np = ompt_count
+  for i ulong np bound 64
+    w0 = ompt_pat_word i ulong 0
+    if eq and w0 ulong 0xffffffff pat_id
+      w7 = ompt_pat_word i ulong 7
+      ret and w7 ulong 0xffffffff
+    end
+  end
+  ret ulong 0
+end
+
+fn ompt_guardrail_param pat_id ulong to ulong
+  np = ompt_count
+  for i ulong np bound 64
+    w0 = ompt_pat_word i ulong 0
+    if eq and w0 ulong 0xffffffff pat_id
+      w7 = ompt_pat_word i ulong 7
+      ret shr w7 32
+    end
+  end
+  ret ulong 0
+end
+
+fn s256_init_k to void
+  put sha_k 0 0x428a2f98
+  put sha_k 1 0x71374491
+  put sha_k 2 0xb5c0fbcf
+  put sha_k 3 0xe9b5dba5
+  put sha_k 4 0x3956c25b
+  put sha_k 5 0x59f111f1
+  put sha_k 6 0x923f82a4
+  put sha_k 7 0xab1c5ed5
+  put sha_k 8 0xd807aa98
+  put sha_k 9 0x12835b01
+  put sha_k 10 0x243185be
+  put sha_k 11 0x550c7dc3
+  put sha_k 12 0x72be5d74
+  put sha_k 13 0x80deb1fe
+  put sha_k 14 0x9bdc06a7
+  put sha_k 15 0xc19bf174
+  put sha_k 16 0xe49b69c1
+  put sha_k 17 0xefbe4786
+  put sha_k 18 0x0fc19dc6
+  put sha_k 19 0x240ca1cc
+  put sha_k 20 0x2de92c6f
+  put sha_k 21 0x4a7484aa
+  put sha_k 22 0x5cb0a9dc
+  put sha_k 23 0x76f988da
+  put sha_k 24 0x983e5152
+  put sha_k 25 0xa831c66d
+  put sha_k 26 0xb00327c8
+  put sha_k 27 0xbf597fc7
+  put sha_k 28 0xc6e00bf3
+  put sha_k 29 0xd5a79147
+  put sha_k 30 0x06ca6351
+  put sha_k 31 0x14292967
+  put sha_k 32 0x27b70a85
+  put sha_k 33 0x2e1b2138
+  put sha_k 34 0x4d2c6dfc
+  put sha_k 35 0x53380d13
+  put sha_k 36 0x650a7354
+  put sha_k 37 0x766a0abb
+  put sha_k 38 0x81c2c92e
+  put sha_k 39 0x92722c85
+  put sha_k 40 0xa2bfe8a1
+  put sha_k 41 0xa81a664b
+  put sha_k 42 0xc24b8b70
+  put sha_k 43 0xc76c51a3
+  put sha_k 44 0xd192e819
+  put sha_k 45 0xd6990624
+  put sha_k 46 0xf40e3585
+  put sha_k 47 0x106aa070
+  put sha_k 48 0x19a4c116
+  put sha_k 49 0x1e376c08
+  put sha_k 50 0x2748774c
+  put sha_k 51 0x34b0bcb5
+  put sha_k 52 0x391c0cb3
+  put sha_k 53 0x4ed8aa4a
+  put sha_k 54 0x5b9cca4f
+  put sha_k 55 0x682e6ff3
+  put sha_k 56 0x748f82ee
+  put sha_k 57 0x78a5636f
+  put sha_k 58 0x84c87814
+  put sha_k 59 0x8cc70208
+  put sha_k 60 0x90befffa
+  put sha_k 61 0xa4506ceb
+  put sha_k 62 0xbef9a3f7
+  put sha_k 63 0xc67178f2
+end
+
+fn s256_init to void
+  s256_init_k
+  put sha_st 0 0x6a09e667
+  put sha_st 1 0xbb67ae85
+  put sha_st 2 0x3c6ef372
+  put sha_st 3 0xa54ff53a
+  put sha_st 4 0x510e527f
+  put sha_st 5 0x9b05688c
+  put sha_st 6 0x1f83d9ab
+  put sha_st 7 0x5be0cd19
+  put sha_cnt 0 0
+  put sha_blen 0 0
+end
+
+fn s256_expand to void
+  for i ulong 16
+    p = mul i 4
+    x = shl uint get sha_blk p 24
+    x = or x shl uint get sha_blk add p 1 16
+    x = or x shl uint get sha_blk add p 2 8
+    put sha_w i or x uint get sha_blk add p 3
+  end
+  for i ulong 48
+    x = get sha_w add i 1
+    y = get sha_w add i 14
+    x = add add get sha_w i get sha_w add i 9 xor xor rotr x 7 rotr x 18 shr x 3
+    put sha_w add i 16 add x xor xor rotr y 17 rotr y 19 shr y 10
+  end
+end
+
+fn s256_compress to void
+  s256_expand
+  a = get sha_st 0
+  b = get sha_st 1
+  c = get sha_st 2
+  d = get sha_st 3
+  e = get sha_st 4
+  f = get sha_st 5
+  g = get sha_st 6
+  h = get sha_st 7
+  t = uint 0
+  u = uint 0
+  for i ulong 64
+    h = add add h get sha_k i get sha_w i
+    t = xor rotr e 6 rotr e 11
+    t = xor t rotr e 25
+    h = add h t
+    u = and e f
+    t = and not e g
+    h = add h xor u t
+    d = add d h
+    t = xor rotr a 2 rotr a 13
+    t = xor t rotr a 22
+    u = or and a b and c or a b
+    t = add t u
+    u = add h t
+    h = g
+    g = f
+    f = e
+    e = d
+    d = c
+    c = b
+    b = a
+    a = u
+  end
+  put sha_st 0 add get sha_st 0 a
+  put sha_st 1 add get sha_st 1 b
+  put sha_st 2 add get sha_st 2 c
+  put sha_st 3 add get sha_st 3 d
+  put sha_st 4 add get sha_st 4 e
+  put sha_st 5 add get sha_st 5 f
+  put sha_st 6 add get sha_st 6 g
+  put sha_st 7 add get sha_st 7 h
+end
+
+fn s256_push b uchar to void
+  bl = get sha_blen 0
+  put sha_blk bl b
+  bl = add bl 1
+  put sha_cnt 0 add get sha_cnt 0 1
+  if eq bl 64
+    s256_compress
+    put sha_blen 0 0
+  else
+    put sha_blen 0 bl
+  end
+end
+
+fn s256_push_word w ulong to void
+  for k ulong 8
+    s256_push uchar and shr w mul k 8 255
+  end
+end
+
+fn s256_final to void
+  bits = mul get sha_cnt 0 8
+  s256_push uchar 0x80
+  while ne get sha_blen 0 56 bound 128
+    s256_push uchar 0
+  end
+  for k ulong 8
+    sh = mul sub 7 k 8
+    s256_push uchar and shr bits sh 255
+  end
+  for i ulong 8
+    w = get sha_st i
+    p = mul i 4
+    put sha_out p uchar and shr w 24 255
+    put sha_out add p 1 uchar and shr w 16 255
+    put sha_out add p 2 uchar and shr w 8 255
+    put sha_out add p 3 uchar and w 255
+  end
+end
+
+fn hash_words nw ulong to void
+  s256_init
+  for i ulong nw bound 4096
+    s256_push_word ompt_word i
+  end
+  s256_final
+end
+
+fn ompt_self_verify to int
+  if ne ompt_word ulong 0 OMPT_MAGIC
+    ret int 65
+  end
+  w1 = ompt_word ulong 1
+  if ne and w1 ulong 0xffffffff ulong 1
+    ret int 65
+  end
+  np = ompt_count
+  ne_cnt = ompt_edge_count
+  exp_pay = add ulong 64 add mul np ulong 128 mul ne_cnt ulong 32
+  if ne ompt_word ulong 6 exp_pay
+    ret int 65
+  end
+  if ne exp_pay OMPT_PAY_BYTES
+    ret int 65
+  end
+  if ne ompt_word ulong 7 ulong 0
+    ret int 65
+  end
+  pw = div exp_pay ulong 8
+  hash_words pw
+  for k ulong 4
+    w = ompt_word add pw k
+    for j ulong 8
+      b1 = uchar and shr w mul j 8 255
+      b2 = get sha_out add mul k 8 j
+      if ne b1 b2
+        ret int 65
+      end
+    end
+  end
+  ret int 0
+end
+
+fn pc c ulong to void
+  n = get ob_len 0
+  if lt n ulong 1024
+    put ob n uchar and c 255
+    put ob_len 0 add n 1
+  end
+end
+
+fn pt s view uchar * to void
+  for i ulong len s bound 1024
+    pc ulong get s i
+  end
+end
+
+fn pu v ulong to void
+  i = ulong 24
+  x = v
+  k = true
+  while k bound 24
+    i = sub i 1
+    put dg i uchar add 48 rem x 10
+    x = div x 10
+    if eq x 0
+      k = false
+    end
+  end
+  while lt i 24 bound 24
+    pc ulong get dg i
+    i = add i 1
+  end
+end
+
+fn phex32 to void
+  for i ulong 32
+    b = ulong get sha_out i
+    pc ulong get hexch shr b 4
+    pc ulong get hexch and b 15
+  end
+end
+
+fn main to int
+  ompt_init
+  rc = ompt_self_verify
+  if ne rc int 0
+    w0 = write 2 t_no 0 len t_no
+    ret rc
+  end
+  pt t_ok
+  pu ompt_count
+  pt t_ed
+  pu ompt_edge_count
+  pt t_by
+  pu OMPT_TOTAL_BYTES
+  pt t_gr5
+  pu ompt_guardrail_param ulong 5
+  pt t_gr6
+  pu ompt_guardrail_param ulong 6
+  pt t_sh
+  phex32
+  hash_words OMPT_TOTAL_WORDS
+  pt t_fs
+  phex32
+  pc 10
+  n = get ob_len 0
+  w1 = write 1 ob 0 n
+  ret int 0
+end

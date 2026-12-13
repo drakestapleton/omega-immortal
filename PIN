@@ -1,0 +1,14 @@
+OMC_PATH=/home/drakestapleton/omega-mv/seed/out/omc
+OMC_SHA256=6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173
+C5_FROZEN_A_PATH=/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/wsp-astra-63/frozen/A
+C5_FROZEN_A_SHA256=063aa2377d560295fb59226ab4373ede85e0ab01c269b3e893edd1c8705d6ed1
+RSI_RAW_PATH=/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/loop/bin/rsi-raw
+RSI_RAW_SHA256=bfa23dd2b1bcfc550d99a7c44d4fde07a644071b3dc056ccb336d0e4fc747ed9
+MERGES4096_PATH=/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/data/merges4096.bin
+MERGES4096_SHA256=4fd61161e6903eb75b0c0ba427b010ab5de4977e1a920be788366f811446c996
+C3_OM_PATH=/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/loop/models/c3/student.omc1
+C3_OM_SHA256=43ab0a7994db0d7e1ae50e4bdf2978e1fc47233e916758fc55a2e17905f63a9f
+C4_OM_PATH=/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/loop/models/c4/student.omc1
+C4_OM_SHA256=20646070ce982f7990e2a1c95943940b37f6a7206cbd6361336814ff32a45656
+C6_OM_PATH=/home/drakestapleton/work/omega-coder-20261211-SIDxkJhV/loop/models/c6/student.omc1
+C6_OM_SHA256=52a41558141f3183d5ee1a78f1911d49b5ac1ae7effc62fae9b45a56b74a55d4

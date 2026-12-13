@@ -1,0 +1,3749 @@
+om2
+note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note pattern_miner.om -- Pure Seeded OM-2 Pattern Discovery, OMPT01 Binary/Native Exporter, and Prediction Grader.
+note Subcommands:
+note   mine-0c <meaning_dir> <atlas_tsv> <out_tsv> [step6_tsv]
+note   check-pred <patterns_tsv> <observed_tsv>
+note   verify-controls
+note   pack-ompt <meaning_dir> <atlas_tsv> <out.ompt01> [step6_tsv]
+note   verify-ompt <file.ompt01>
+note   export-om <file.ompt01> <out.om>
+note   grade-ompt <in.ompt01> <observed.tsv> <out.ompt01>
+
+const OMPT_MAGIC ulong 0x0000313054504d4f
+const OMPT_HDR_SZ ulong 64
+const OMPT_REC_SZ ulong 128
+const OMPT_EDGE_SZ ulong 32
+const OMPT_SHA_SZ ulong 32
+const I64_SENTINEL ulong 0x8000000000000000
+const MAX_BUF ulong 262144
+const MAX_MVO ulong 16
+const MAX_ATLAS ulong 256
+const MAX_PATS ulong 32
+const MAX_EDGES ulong 64
+const MAX_PREDS ulong 64
+const MAX_COLS ulong 32
+const MAX_S6 ulong 32
+
+note Global state array st[0..63]:
+note  0=obuf_pos, 1=ibuf_len, 2=tbuf_len, 3=dir_cnt, 4=dir_npos
+note  5=n_mvo, 6=n_atlas, 7=n_pats, 8=n_edges, 9=n_preds, 10=n_obs
+note  11=parse_err, 12=split_k, 13=mae_cold, 14=mae_atlas, 15=rmse_cold, 16=rmse_atlas
+note  17=mae_imp_pct, 18=ompt_len, 19=milestone_mask, 20=hdr_flags
+note  21=n_s6, 22=has_s6, 23=s6_base_idx, 24=s6_naive_idx, 25=s6_omia_idx
+note  26=tmp0, 27=tmp1, 28=tmp2, 29=tmp3, 30=tmp4, 31=tmp5
+note  32=tmp6, 33=tmp7, 34=tmp8, 35=tmp9, 36=tmp10, 37=tmp11
+global st ulong 64
+global sg long 32
+global dg uchar 32
+
+global ibuf uchar 262144
+global obuf uchar 262144
+global tbuf uchar 262144
+global ompt_buf uchar 16384
+global pth uchar 4096
+global pth2 uchar 4096
+global dir_buf uchar 65536
+global dir_names uchar 16384
+global dir_off ulong 256
+global dir_len ulong 256
+global col_off ulong 32
+global col_len ulong 32
+
+note SHA-256 state
+global sha_st uint 8
+global sha_k uint 64
+global sha_w uint 64
+global sha_blk uchar 64
+global sha_out uchar 32
+global sha_cnt ulong 1
+global sha_blen ulong 1
+global dig_atlas uchar 32
+global dig_mvo uchar 32
+global dig_s6 uchar 32
+
+note Parsed meaning_vs_op per-file summaries (up to 16 files)
+global mvo_ckpt ulong 16
+global mvo_neur ulong 16
+global mvo_a1_sum long 16
+global mvo_a1_n ulong 16
+global mvo_a1_and ulong 16
+global mvo_a2_sum long 16
+global mvo_a2_n ulong 16
+global mvo_a2_and ulong 16
+global mvo_a3_sum long 16
+global mvo_a3_n ulong 16
+global mvo_a3c_max long 16
+global mvo_a3ab_max long 16
+global mvo_op_dom ulong 16
+global mvo_mn_dom ulong 16
+global mvo_ast_dom ulong 16
+global mvo_deep_n ulong 16
+global mvo_max_d ulong 16
+global mvo_dmax_mn long 16
+global mvo_dmax_op long 16
+global mvo_dmax_df long 16
+global mvo_dmax_ph long 16
+global mvo_dmax_sw long 16
+global mvo_ph_sh long 16
+global mvo_sw_sh long 16
+
+note Parsed atlas rows (up to 256 rows)
+global at_rid ulong 256
+global at_step ulong 256
+global at_out ulong 256
+global at_ckpt ulong 256
+global at_d1 long 256
+global at_d2 long 256
+global at_d3 long 256
+global at_d4 long 256
+global at_d5 long 256
+global at_d6 long 256
+global at_d7 long 256
+global at_pcold long 256
+global at_patlas long 256
+global at_flips ulong 256
+global at_gains ulong 256
+global at_lbl_k ulong 256
+global at_lbl_fl ulong 256
+
+note Parsed optional Step 6 sealed aggregate summary table (up to 32 rows)
+note role: 0=other, 1=base, 2=naive, 3=omia, 4=dmg_m1, 5=dmg_m2, 6=dmg_both
+global s6_role ulong 32
+global s6_tot ulong 32
+global s6_a1 ulong 32
+global s6_a2 ulong 32
+global s6_a3 ulong 32
+global s6_m2 ulong 32
+global s6_rc ulong 32
+
+note Mined OMPT01 canonical pattern words (32 * 16) and edges (64 * 4)
+global pat_w ulong 512
+global edge_w ulong 256
+
+note check-pred / grade-ompt parsed tables
+global pr_pid ulong 64
+global pr_op ulong 64
+global pr_thr long 64
+global pr_toff ulong 64
+global pr_tlen ulong 64
+global pr_seen ulong 64
+global ob_pid ulong 64
+global ob_val long 64
+global ob_toff ulong 64
+global ob_tlen ulong 64
+global ob_part ulong 64
+
+text hexch "0123456789abcdef"
+text t_usage "usage: pattern_miner mine-0c|check-pred|verify-controls|pack-ompt|verify-ompt|export-om|grade-ompt ...\n"
+text t_eio "pattern_miner: I/O error\n"
+text t_ebad "pattern_miner: malformed, truncated, or tampered input\n"
+text c_mine "mine-0c"
+text c_chk "check-pred"
+text c_vctrl "verify-controls"
+text c_pack "pack-ompt"
+text c_ver "verify-ompt"
+text c_exp "export-om"
+text c_exptsv "export-tsv"
+text c_grd "grade-ompt"
+text k_mvo_hdr "MEANING_VS_OP_PROBE"
+text k_arm_sum "ARM_SUMMARY"
+text k_lay_cos "LAYER_COSINE"
+text k_class "CLASSIFICATION"
+text k_ckpt_eq "ckpt="
+text k_neur_eq "neuron="
+text k_ph_eq "phrase_shift_milli="
+text k_sw_eq "swap_shift_milli="
+text k_at_hdr "run_id"
+text k_s6_hdr "checkpoint"
+text k_s6_base "c5_frozen_A"
+text k_s6_naive "c5_comp_naive"
+text k_s6_omia "c5_comp_omia"
+text k_s6_dm1 "c5_dmg_m1"
+text k_s6_dm2 "c5_dmg_m2"
+text k_s6_db "c5_dmg_both"
+text k_trunc "trunc"
+text k_naive "naive"
+text k_omia "omia"
+text k_both "both"
+text k_rand "rand"
+text k_pat_pfx "PAT-"
+text k_part_pfx "PARTIAL:"
+text k_op_ge "GE"
+text k_op_le "LE"
+text k_op_eq "EQ"
+text k_op_gt "GT"
+text k_op_lt "LT"
+text k_st_nd "NOT_DETECTED"
+text k_st_op "OPERATOR_FIRST"
+text k_st_mn "MEANING_FIRST"
+text k_st_det "DETECTED"
+text k_st_part "PARTIAL_DETECTED"
+text k_pv_pre "PRE_REGISTERED"
+text k_pv_ok "CONFIRMED"
+text k_pv_pa "PARTIAL"
+text k_pv_ref "REFUTED"
+text k_nc_ok "VERIFIED_PASS"
+text k_nc_pe "PENDING"
+text k_p1_reg "OUTERMOST_OPERATOR_SPELLING"
+text k_p1_mnr "MEANING_CLUSTERED_INVARIANT"
+text k_p2_reg "REDUNDANCY_VS_1NEURON_COMPRESS"
+text k_p3_reg "SHARED_SPINE_BIDIR_COUPLING"
+text k_p4_reg "NONADDITIVE_VS_OMIA01_ORTHOG"
+text k_p5_reg "UPSTREAM_SAT_AND_PREFIX_CEILING"
+text k_p6_reg "TOTAL_SCORE_MASKING_OF_OPERATOR_COLLAPSE"
+text k_p7_reg "SYNTACTIC_AST_OVER_DISTRIB"
+text k_p8_reg "SUPERADDITIVE_DUAL_ABLATE_CLIFF"
+text k_p9_reg "SCALE_PHRASE_STAB_NOT_MEANING"
+text k_p1_tag "OP_VS_MEANING"
+text k_p2_tag "REDUND_COMPRESS"
+text k_p3_tag "SHARED_SPINE"
+text k_p4_tag "OMIA01_ORTHOG"
+text k_p5_tag "BOTTLENECK_HORIZ"
+text k_p6_tag "TOTAL_MASK_OP"
+text k_p7_tag "AST_DISTRIB_BLD"
+text k_p8_tag "DUAL_ABL_CLIFF"
+text k_p9_tag "SCALE_NO_MEAN"
+text k_p1_tgt "M0C_STEP6:pat001_arm2_collapse_milli"
+text k_p2_tgt "M0C_STEP6:pat002_recon_pass_milli"
+text k_p3_tgt "M0C_STEP6:pat003_spine_heal_milli"
+text k_p4_tgt "M0C_STEP6:pat004_omia_beats_naive_milli"
+text k_p5_tgt "PHASE1:pat005_prefix_horizon_bytes"
+text k_p6_tgt "M0C_STEP6:pat006_masked_arm3_drop_milli"
+text k_p7_tgt "PHASE2:pat007_ast_over_meaning_milli"
+text k_p8_tgt "M0C_STEP6:pat008_dual_excess_flips"
+text k_p9_tgt "PHASE2:pat009_qwen_phrase_lt_c3"
+text k_p1_det "Step6 unseen masks+swaps collapse M1_arm2 (0/6 vs 6/6 arm1 = 1000m); Phase2 Qwen requires 3-arm gate before meaning claim"
+text k_p2_det "Step6 1-neuron weight-free N2/N0 achieve >=850m pass despite replacing 68-106 neurons; Phase1 compresses <=4 decision neurons"
+text k_p3_det "Step6 shared-spine ablation collateral heals >=800m on 1-neuron rebuild (M1->Arm3_xor 4/6->6/6; dev M2->digits 0/2->2/2)"
+text k_p4_det "Step6 c5_comp_omia beats c5_comp_naive on sealed Arm3_xor (>0m gain, 6/6 vs 0/6); Phase1/2 mandate OMIA01"
+text k_p5_det "Step6 c4_transfer_m1 saturates 5/6 and c3_transfer_m2 hits 5/5 ceiling; Phase1 sorting fails at 128B and requires >=1024B prefix"
+text k_p6_det "Step6 c5_comp_naive ties headline total 22/28 while destroying Arm3_xor 6/6->0/6 and inflating M1_arm2 0/6->6/6; mandate per-arm gate"
+text k_p7_det "Phase2 Qwen early/mid residual cos(A1,A3) exceeds cos(A1,A2) until algebraic normalization depth"
+text k_p8_det "Step6 c5_dmg_both causes >=1 superadditive collateral flip above c5_dmg_m1+c5_dmg_m2 sum on sealed Arm3_xor (5 vs 2+0 = +3)"
+text k_p9_det "Phase2 Qwen phrase_shift_milli < 3403 (C3) yet lower phrasing noise alone does not prove meaning-first representation"
+text t_tsv_hdr "pattern_id\tstatus\tregime\tmetric_a\tmetric_b\tmetric_c\tconfidence_pct\tneg_ctrl\tpred_target\tpred_op\tpred_thresh\tpred_status\tpred_detail\n"
+text t_ptsv_h0 "pattern_id"
+text t_mine_ok "MINE_0C_OK\tpatterns="
+text t_edges_k "\tedges="
+text t_pat1_k "\tpat001="
+text t_pat4_k "\tpat004="
+text t_pat6_k "\tpat006="
+text t_maec_k "\tmae_cold="
+text t_maea_k "\tmae_atlas="
+text t_imp_k "\tmae_improve_pct="
+text t_pack_ok "OMPT01_PACK_OK\tbytes="
+text t_pats_k "\tpatterns="
+text t_sha_k "\tsha256="
+text t_ver_ok "OMPT01_VERIFY_OK\tbytes="
+text t_ver_row "OMPT_PAT\tid=PAT-"
+text t_fam_k "\tfamily="
+text t_st_k "\tstatus="
+text t_eff_k "\teffect_milli="
+text t_ctl_k "\tctrl_milli="
+text t_grc_k "\tgr_code="
+text t_grp_k "\tgr_param="
+text t_pv_k "\tpred_verdict="
+text t_obs_k "\tobs_milli="
+text t_pre_k "\tpred_milli="
+text t_edg_row "OMPT_EDGE\tsrc=PAT-"
+text t_dst_k "\tdst=PAT-"
+text t_ek_k "\tkind="
+text t_wt_k "\tweight_milli="
+text t_exp_ok "OMPT01_EXPORT_OM_OK\twords="
+text t_grd_ok "OMPT01_GRADE_OK\tgraded="
+text t_conf_k "\tconfirmed="
+text t_part_k "\tpartial="
+text t_ref_k "\trefuted="
+text t_ungr_k "\tungraded="
+text t_chk_row "GRADE\tPAT-"
+text t_obs2_k "\tobs="
+text t_rul_k "\trule="
+text t_pst_k "\tPRED_STATUS="
+text t_chk_sum "CHECK_PRED_SUMMARY\tgraded="
+text t_vc_ok "VERIFY_CONTROLS_PASS\tpassed="
+text t_vc_no "VERIFY_CONTROLS_FAIL\tpassed="
+text t_fail_k "\tfailed="
+text k_m0c_s6 "M0C_STEP6"
+text k_ph1 "PHASE1"
+text k_ph2 "PHASE2"
+
+note Exported om/patterns_data.om clean zero-advisory template
+text e_hdr0 "om2\nnote SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception\nnote patterns_data.om -- Auto-generated self-verifying Pure Seeded OM-2 OMPT01 pattern module.\n\n"
+text e_c_w "const OMPT_TOTAL_WORDS ulong "
+text e_c_b "\nconst OMPT_TOTAL_BYTES ulong "
+text e_c_p "\nconst OMPT_PAY_BYTES ulong "
+text e_c_m "\nconst OMPT_MAGIC ulong 0x0000313054504d4f\n\n"
+text e_globs "global ompt_words ulong "
+text e_globs2 "\nglobal sha_st uint 8\nglobal sha_k uint 64\nglobal sha_w uint 64\nglobal sha_blk uchar 64\nglobal sha_out uchar 32\nglobal sha_cnt ulong 1\nglobal sha_blen ulong 1\nglobal ob uchar 1024\nglobal ob_len ulong 1\nglobal dg uchar 24\n\ntext hexch \"0123456789abcdef\"\ntext t_ok \"OMPT01_DATA_SELF_VERIFY PASS n_patterns=\"\ntext t_ed \" n_edges=\"\ntext t_by \" total_bytes=\"\ntext t_gr5 \" gr5_param=\"\ntext t_gr6 \" gr6_param=\"\ntext t_sh \" payload_sha256=\"\ntext t_fs \" file_sha256=\"\ntext t_no \"OMPT01_DATA_SELF_VERIFY FAIL\\n\"\n\nfn ompt_init to void\n"
+text e_put_p "  put ompt_words "
+text e_put_m " ulong 0x"
+text e_fn_mid "end\n\nfn ompt_count to ulong\n  ret and get ompt_words 2 ulong 0xffffffff\nend\n\nfn ompt_edge_count to ulong\n  ret shr get ompt_words 2 32\nend\n\nfn ompt_word idx ulong to ulong\n  if lt idx OMPT_TOTAL_WORDS\n    ret get ompt_words idx\n  end\n  ret ulong 0\nend\n\nfn ompt_pat_word pidx ulong fidx ulong to ulong\n  np = ompt_count\n  if lt pidx np\n    if lt fidx ulong 16\n      ret ompt_word add ulong 8 add mul pidx ulong 16 fidx\n    end\n  end\n  ret ulong 0\nend\n\nfn ompt_guardrail_code pat_id ulong to ulong\n  np = ompt_count\n  for i ulong np bound 64\n    w0 = ompt_pat_word i ulong 0\n    if eq and w0 ulong 0xffffffff pat_id\n      w7 = ompt_pat_word i ulong 7\n      ret and w7 ulong 0xffffffff\n    end\n  end\n  ret ulong 0\nend\n\nfn ompt_guardrail_param pat_id ulong to ulong\n  np = ompt_count\n  for i ulong np bound 64\n    w0 = ompt_pat_word i ulong 0\n    if eq and w0 ulong 0xffffffff pat_id\n      w7 = ompt_pat_word i ulong 7\n      ret shr w7 32\n    end\n  end\n  ret ulong 0\nend\n\n"
+text e_sha_a "fn s256_init_k to void\n  put sha_k 0 0x428a2f98\n  put sha_k 1 0x71374491\n  put sha_k 2 0xb5c0fbcf\n  put sha_k 3 0xe9b5dba5\n  put sha_k 4 0x3956c25b\n  put sha_k 5 0x59f111f1\n  put sha_k 6 0x923f82a4\n  put sha_k 7 0xab1c5ed5\n  put sha_k 8 0xd807aa98\n  put sha_k 9 0x12835b01\n  put sha_k 10 0x243185be\n  put sha_k 11 0x550c7dc3\n  put sha_k 12 0x72be5d74\n  put sha_k 13 0x80deb1fe\n  put sha_k 14 0x9bdc06a7\n  put sha_k 15 0xc19bf174\n  put sha_k 16 0xe49b69c1\n  put sha_k 17 0xefbe4786\n  put sha_k 18 0x0fc19dc6\n  put sha_k 19 0x240ca1cc\n  put sha_k 20 0x2de92c6f\n  put sha_k 21 0x4a7484aa\n  put sha_k 22 0x5cb0a9dc\n  put sha_k 23 0x76f988da\n  put sha_k 24 0x983e5152\n  put sha_k 25 0xa831c66d\n  put sha_k 26 0xb00327c8\n  put sha_k 27 0xbf597fc7\n  put sha_k 28 0xc6e00bf3\n  put sha_k 29 0xd5a79147\n  put sha_k 30 0x06ca6351\n  put sha_k 31 0x14292967\n"
+text e_sha_b "  put sha_k 32 0x27b70a85\n  put sha_k 33 0x2e1b2138\n  put sha_k 34 0x4d2c6dfc\n  put sha_k 35 0x53380d13\n  put sha_k 36 0x650a7354\n  put sha_k 37 0x766a0abb\n  put sha_k 38 0x81c2c92e\n  put sha_k 39 0x92722c85\n  put sha_k 40 0xa2bfe8a1\n  put sha_k 41 0xa81a664b\n  put sha_k 42 0xc24b8b70\n  put sha_k 43 0xc76c51a3\n  put sha_k 44 0xd192e819\n  put sha_k 45 0xd6990624\n  put sha_k 46 0xf40e3585\n  put sha_k 47 0x106aa070\n  put sha_k 48 0x19a4c116\n  put sha_k 49 0x1e376c08\n  put sha_k 50 0x2748774c\n  put sha_k 51 0x34b0bcb5\n  put sha_k 52 0x391c0cb3\n  put sha_k 53 0x4ed8aa4a\n  put sha_k 54 0x5b9cca4f\n  put sha_k 55 0x682e6ff3\n  put sha_k 56 0x748f82ee\n  put sha_k 57 0x78a5636f\n  put sha_k 58 0x84c87814\n  put sha_k 59 0x8cc70208\n  put sha_k 60 0x90befffa\n  put sha_k 61 0xa4506ceb\n  put sha_k 62 0xbef9a3f7\n  put sha_k 63 0xc67178f2\nend\n\n"
+text e_sha_c "fn s256_init to void\n  s256_init_k\n  put sha_st 0 0x6a09e667\n  put sha_st 1 0xbb67ae85\n  put sha_st 2 0x3c6ef372\n  put sha_st 3 0xa54ff53a\n  put sha_st 4 0x510e527f\n  put sha_st 5 0x9b05688c\n  put sha_st 6 0x1f83d9ab\n  put sha_st 7 0x5be0cd19\n  put sha_cnt 0 0\n  put sha_blen 0 0\nend\n\nfn s256_expand to void\n  for i ulong 16\n    p = mul i 4\n    x = shl uint get sha_blk p 24\n    x = or x shl uint get sha_blk add p 1 16\n    x = or x shl uint get sha_blk add p 2 8\n    put sha_w i or x uint get sha_blk add p 3\n  end\n  for i ulong 48\n    x = get sha_w add i 1\n    y = get sha_w add i 14\n    x = add add get sha_w i get sha_w add i 9 xor xor rotr x 7 rotr x 18 shr x 3\n    put sha_w add i 16 add x xor xor rotr y 17 rotr y 19 shr y 10\n  end\nend\n\nfn s256_compress to void\n  s256_expand\n  a = get sha_st 0\n  b = get sha_st 1\n  c = get sha_st 2\n  d = get sha_st 3\n  e = get sha_st 4\n  f = get sha_st 5\n  g = get sha_st 6\n  h = get sha_st 7\n  t = uint 0\n  u = uint 0\n  for i ulong 64\n    h = add add h get sha_k i get sha_w i\n    t = xor rotr e 6 rotr e 11\n    t = xor t rotr e 25\n    h = add h t\n    u = and e f\n    t = and not e g\n    h = add h xor u t\n    d = add d h\n    t = xor rotr a 2 rotr a 13\n    t = xor t rotr a 22\n    u = or and a b and c or a b\n    t = add t u\n    u = add h t\n    h = g\n    g = f\n    f = e\n    e = d\n    d = c\n    c = b\n    b = a\n    a = u\n  end\n  put sha_st 0 add get sha_st 0 a\n  put sha_st 1 add get sha_st 1 b\n  put sha_st 2 add get sha_st 2 c\n  put sha_st 3 add get sha_st 3 d\n  put sha_st 4 add get sha_st 4 e\n  put sha_st 5 add get sha_st 5 f\n  put sha_st 6 add get sha_st 6 g\n  put sha_st 7 add get sha_st 7 h\nend\n\n"
+text e_sha_d "fn s256_push b uchar to void\n  bl = get sha_blen 0\n  put sha_blk bl b\n  bl = add bl 1\n  put sha_cnt 0 add get sha_cnt 0 1\n  if eq bl 64\n    s256_compress\n    put sha_blen 0 0\n  else\n    put sha_blen 0 bl\n  end\nend\n\nfn s256_push_word w ulong to void\n  for k ulong 8\n    s256_push uchar and shr w mul k 8 255\n  end\nend\n\nfn s256_final to void\n  bits = mul get sha_cnt 0 8\n  s256_push uchar 0x80\n  while ne get sha_blen 0 56 bound 128\n    s256_push uchar 0\n  end\n  for k ulong 8\n    sh = mul sub 7 k 8\n    s256_push uchar and shr bits sh 255\n  end\n  for i ulong 8\n    w = get sha_st i\n    p = mul i 4\n    put sha_out p uchar and shr w 24 255\n    put sha_out add p 1 uchar and shr w 16 255\n    put sha_out add p 2 uchar and shr w 8 255\n    put sha_out add p 3 uchar and w 255\n  end\nend\n\n"
+text e_ver_fn "fn hash_words nw ulong to void\n  s256_init\n  for i ulong nw bound 4096\n    s256_push_word ompt_word i\n  end\n  s256_final\nend\n\nfn ompt_self_verify to int\n  if ne ompt_word ulong 0 OMPT_MAGIC\n    ret int 65\n  end\n  w1 = ompt_word ulong 1\n  if ne and w1 ulong 0xffffffff ulong 1\n    ret int 65\n  end\n  np = ompt_count\n  ne_cnt = ompt_edge_count\n  exp_pay = add ulong 64 add mul np ulong 128 mul ne_cnt ulong 32\n  if ne ompt_word ulong 6 exp_pay\n    ret int 65\n  end\n  if ne exp_pay OMPT_PAY_BYTES\n    ret int 65\n  end\n  if ne ompt_word ulong 7 ulong 0\n    ret int 65\n  end\n  pw = div exp_pay ulong 8\n  hash_words pw\n  for k ulong 4\n    w = ompt_word add pw k\n    for j ulong 8\n      b1 = uchar and shr w mul j 8 255\n      b2 = get sha_out add mul k 8 j\n      if ne b1 b2\n        ret int 65\n      end\n    end\n  end\n  ret int 0\nend\n\n"
+text e_main_fn "fn pc c ulong to void\n  n = get ob_len 0\n  if lt n ulong 1024\n    put ob n uchar and c 255\n    put ob_len 0 add n 1\n  end\nend\n\nfn pt s view uchar * to void\n  for i ulong len s bound 1024\n    pc ulong get s i\n  end\nend\n\nfn pu v ulong to void\n  i = ulong 24\n  x = v\n  k = true\n  while k bound 24\n    i = sub i 1\n    put dg i uchar add 48 rem x 10\n    x = div x 10\n    if eq x 0\n      k = false\n    end\n  end\n  while lt i 24 bound 24\n    pc ulong get dg i\n    i = add i 1\n  end\nend\n\nfn phex32 to void\n  for i ulong 32\n    b = ulong get sha_out i\n    pc ulong get hexch shr b 4\n    pc ulong get hexch and b 15\n  end\nend\n\nfn main to int\n  ompt_init\n  rc = ompt_self_verify\n  if ne rc int 0\n    w0 = write 2 t_no 0 len t_no\n    ret rc\n  end\n  pt t_ok\n  pu ompt_count\n  pt t_ed\n  pu ompt_edge_count\n  pt t_by\n  pu OMPT_TOTAL_BYTES\n  pt t_gr5\n  pu ompt_guardrail_param ulong 5\n  pt t_gr6\n  pu ompt_guardrail_param ulong 6\n  pt t_sh\n  phex32\n  hash_words OMPT_TOTAL_WORDS\n  pt t_fs\n  phex32\n  pc 10\n  n = get ob_len 0\n  w1 = write 1 ob 0 n\n  ret int 0\nend\n"
+
+note === Section 1: Output Buffer, Formatting, and File I/O ===
+
+fn oflush_fd fd int to void
+  n = get st 0
+  if gt n 0
+    w = write fd obuf 0 n
+    if ne w long n
+      w2 = write 2 t_eio 0 len t_eio
+      exit 70
+    end
+    put st 0 0
+  end
+end
+
+fn oc c ulong to void
+  n = get st 0
+  if ge n MAX_BUF
+    w = write 2 t_eio 0 len t_eio
+    exit 70
+  end
+  put obuf n uchar and c 255
+  put st 0 add n 1
+end
+
+fn ot s view uchar * to void
+  for i ulong len s bound 65536
+    oc ulong get s i
+  end
+end
+
+fn oslice_tb off ulong n ulong to void
+  for i ulong n bound 65536
+    oc ulong get tbuf add off i
+  end
+end
+
+fn ou v ulong to void
+  i = ulong 24
+  x = v
+  k = true
+  while k bound 24
+    i = sub i 1
+    put dg i uchar add 48 rem x 10
+    x = div x 10
+    if eq x 0
+      k = false
+    end
+  end
+  while lt i 24 bound 24
+    oc ulong get dg i
+    i = add i 1
+  end
+end
+
+fn ou3 v ulong to void
+  if lt v 10
+    oc 48
+    oc 48
+    ou v
+  else
+    if lt v 100
+      oc 48
+      ou v
+    else
+      ou v
+    end
+  end
+end
+
+fn oi v long to void
+  u = bitcast ulong v
+  if eq u I64_SENTINEL
+    ot k_pv_pre
+    ret
+  end
+  if lt v long 0
+    oc 45
+    ou ulong sub long 0 v
+  else
+    ou ulong v
+  end
+end
+
+fn ohex64 v ulong to void
+  for k ulong 16
+    sh = mul sub 15 k 4
+    nib = and shr v sh 15
+    oc ulong get hexch nib
+  end
+end
+
+fn ohex32_sha to void
+  for i ulong 32
+    b = ulong get sha_out i
+    oc ulong get hexch shr b 4
+    oc ulong get hexch and b 15
+  end
+end
+
+fn die t view uchar * code int to void
+  w = write 2 t 0 len t
+  exit code
+end
+
+fn write_obuf_file path_idx ulong to void
+  plen = argread path_idx pth 0 4096
+  if le plen 0
+    die t_eio 70
+  end
+  fd = int fopen pth 0 ulong plen int 577 int 420
+  if lt fd 0
+    die t_eio 70
+  end
+  n = get st 0
+  off = ulong 0
+  while lt off n bound 65536
+    w = write fd obuf off sub n off
+    if le w 0
+      c0 = fclose fd
+      die t_eio 70
+    end
+    off = add off ulong w
+  end
+  c1 = fclose fd
+  put st 0 0
+end
+
+fn write_ompt_file path_idx ulong nbytes ulong to void
+  plen = argread path_idx pth 0 4096
+  if le plen 0
+    die t_eio 70
+  end
+  fd = int fopen pth 0 ulong plen int 577 int 420
+  if lt fd 0
+    die t_eio 70
+  end
+  off = ulong 0
+  while lt off nbytes bound 65536
+    w = write fd ompt_buf off sub nbytes off
+    if le w 0
+      c0 = fclose fd
+      die t_eio 70
+    end
+    off = add off ulong w
+  end
+  c1 = fclose fd
+end
+
+fn read_chunk_sel fd int sel ulong tot ulong to long
+  if eq sel ulong 0
+    rem_b = sub MAX_BUF tot
+    if eq rem_b 0
+      ret long -2
+    end
+    ret read fd ibuf tot rem_b
+  end
+  if eq sel ulong 1
+    rem_b = sub MAX_BUF tot
+    if eq rem_b 0
+      ret long -2
+    end
+    ret read fd tbuf tot rem_b
+  end
+  if ge tot ulong 16384
+    ret long -2
+  end
+  rem_c = sub ulong 16384 tot
+  ret read fd ompt_buf tot rem_c
+end
+
+fn read_file_into sel ulong plen ulong to ulong
+  fd = int fopen pth 0 plen int 0 int 0
+  if lt fd 0
+    die t_eio 70
+  end
+  tot = ulong 0
+  done = ulong 0
+  nr = long 0
+  while eq done ulong 0 bound 4096
+    nr = read_chunk_sel fd sel tot
+    if eq nr long -2
+      c0 = fclose fd
+      die t_ebad 65
+    end
+    if lt nr long 0
+      c0 = fclose fd
+      die t_eio 70
+    end
+    if eq nr long 0
+      done = ulong 1
+    else
+      tot = add tot ulong nr
+    end
+  end
+  c1 = fclose fd
+  if eq sel ulong 0
+    put st 1 tot
+  else
+    if eq sel ulong 1
+      put st 2 tot
+    else
+      put st 18 tot
+    end
+  end
+  ret tot
+end
+
+fn read_arg_file idx ulong sel ulong to ulong
+  plen = argread idx pth 0 4096
+  if le plen 0
+    die t_eio 70
+  end
+  ret read_file_into sel ulong plen
+end
+
+fn arg_eq idx ulong s view uchar * to bool
+  n = argread idx pth 0 4096
+  if lt n 0
+    ret false
+  end
+  if ne ulong n len s
+    ret false
+  end
+  for i ulong len s bound 256
+    if ne get pth i get s i
+      ret false
+    end
+  end
+  ret true
+end
+
+note === Section 2: Zero-Spill FIPS 180-4 SHA-256 ===
+
+fn s256_init_k to void
+  put sha_k 0 0x428a2f98
+  put sha_k 1 0x71374491
+  put sha_k 2 0xb5c0fbcf
+  put sha_k 3 0xe9b5dba5
+  put sha_k 4 0x3956c25b
+  put sha_k 5 0x59f111f1
+  put sha_k 6 0x923f82a4
+  put sha_k 7 0xab1c5ed5
+  put sha_k 8 0xd807aa98
+  put sha_k 9 0x12835b01
+  put sha_k 10 0x243185be
+  put sha_k 11 0x550c7dc3
+  put sha_k 12 0x72be5d74
+  put sha_k 13 0x80deb1fe
+  put sha_k 14 0x9bdc06a7
+  put sha_k 15 0xc19bf174
+  put sha_k 16 0xe49b69c1
+  put sha_k 17 0xefbe4786
+  put sha_k 18 0x0fc19dc6
+  put sha_k 19 0x240ca1cc
+  put sha_k 20 0x2de92c6f
+  put sha_k 21 0x4a7484aa
+  put sha_k 22 0x5cb0a9dc
+  put sha_k 23 0x76f988da
+  put sha_k 24 0x983e5152
+  put sha_k 25 0xa831c66d
+  put sha_k 26 0xb00327c8
+  put sha_k 27 0xbf597fc7
+  put sha_k 28 0xc6e00bf3
+  put sha_k 29 0xd5a79147
+  put sha_k 30 0x06ca6351
+  put sha_k 31 0x14292967
+  put sha_k 32 0x27b70a85
+  put sha_k 33 0x2e1b2138
+  put sha_k 34 0x4d2c6dfc
+  put sha_k 35 0x53380d13
+  put sha_k 36 0x650a7354
+  put sha_k 37 0x766a0abb
+  put sha_k 38 0x81c2c92e
+  put sha_k 39 0x92722c85
+  put sha_k 40 0xa2bfe8a1
+  put sha_k 41 0xa81a664b
+  put sha_k 42 0xc24b8b70
+  put sha_k 43 0xc76c51a3
+  put sha_k 44 0xd192e819
+  put sha_k 45 0xd6990624
+  put sha_k 46 0xf40e3585
+  put sha_k 47 0x106aa070
+  put sha_k 48 0x19a4c116
+  put sha_k 49 0x1e376c08
+  put sha_k 50 0x2748774c
+  put sha_k 51 0x34b0bcb5
+  put sha_k 52 0x391c0cb3
+  put sha_k 53 0x4ed8aa4a
+  put sha_k 54 0x5b9cca4f
+  put sha_k 55 0x682e6ff3
+  put sha_k 56 0x748f82ee
+  put sha_k 57 0x78a5636f
+  put sha_k 58 0x84c87814
+  put sha_k 59 0x8cc70208
+  put sha_k 60 0x90befffa
+  put sha_k 61 0xa4506ceb
+  put sha_k 62 0xbef9a3f7
+  put sha_k 63 0xc67178f2
+end
+
+fn s256_init to void
+  s256_init_k
+  put sha_st 0 0x6a09e667
+  put sha_st 1 0xbb67ae85
+  put sha_st 2 0x3c6ef372
+  put sha_st 3 0xa54ff53a
+  put sha_st 4 0x510e527f
+  put sha_st 5 0x9b05688c
+  put sha_st 6 0x1f83d9ab
+  put sha_st 7 0x5be0cd19
+  put sha_cnt 0 0
+  put sha_blen 0 0
+end
+
+fn s256_expand to void
+  for i ulong 16
+    p = mul i 4
+    x = shl uint get sha_blk p 24
+    x = or x shl uint get sha_blk add p 1 16
+    x = or x shl uint get sha_blk add p 2 8
+    put sha_w i or x uint get sha_blk add p 3
+  end
+  for i ulong 48
+    x = get sha_w add i 1
+    y = get sha_w add i 14
+    x = add add get sha_w i get sha_w add i 9 xor xor rotr x 7 rotr x 18 shr x 3
+    put sha_w add i 16 add x xor xor rotr y 17 rotr y 19 shr y 10
+  end
+end
+
+fn s256_compress to void
+  s256_expand
+  a = get sha_st 0
+  b = get sha_st 1
+  c = get sha_st 2
+  d = get sha_st 3
+  e = get sha_st 4
+  f = get sha_st 5
+  g = get sha_st 6
+  h = get sha_st 7
+  t = uint 0
+  u = uint 0
+  for i ulong 64
+    h = add add h get sha_k i get sha_w i
+    t = xor rotr e 6 rotr e 11
+    t = xor t rotr e 25
+    h = add h t
+    u = and e f
+    t = and not e g
+    h = add h xor u t
+    d = add d h
+    t = xor rotr a 2 rotr a 13
+    t = xor t rotr a 22
+    u = or and a b and c or a b
+    t = add t u
+    u = add h t
+    h = g
+    g = f
+    f = e
+    e = d
+    d = c
+    c = b
+    b = a
+    a = u
+  end
+  put sha_st 0 add get sha_st 0 a
+  put sha_st 1 add get sha_st 1 b
+  put sha_st 2 add get sha_st 2 c
+  put sha_st 3 add get sha_st 3 d
+  put sha_st 4 add get sha_st 4 e
+  put sha_st 5 add get sha_st 5 f
+  put sha_st 6 add get sha_st 6 g
+  put sha_st 7 add get sha_st 7 h
+end
+
+fn s256_push b uchar to void
+  bl = get sha_blen 0
+  put sha_blk bl b
+  bl = add bl 1
+  put sha_cnt 0 add get sha_cnt 0 1
+  if eq bl 64
+    s256_compress
+    put sha_blen 0 0
+  else
+    put sha_blen 0 bl
+  end
+end
+
+fn s256_final to void
+  bits = mul get sha_cnt 0 8
+  s256_push uchar 0x80
+  while ne get sha_blen 0 56 bound 128
+    s256_push uchar 0
+  end
+  for k ulong 8
+    sh = mul sub 7 k 8
+    s256_push uchar and shr bits sh 255
+  end
+  for i ulong 8
+    w = get sha_st i
+    p = mul i 4
+    put sha_out p uchar and shr w 24 255
+    put sha_out add p 1 uchar and shr w 16 255
+    put sha_out add p 2 uchar and shr w 8 255
+    put sha_out add p 3 uchar and w 255
+  end
+end
+
+fn hash_ibuf n ulong to void
+  s256_init
+  for i ulong n bound 262144
+    s256_push get ibuf i
+  end
+  s256_final
+end
+
+fn hash_tbuf n ulong to void
+  s256_init
+  for i ulong n bound 262144
+    s256_push get tbuf i
+  end
+  s256_final
+end
+
+fn hash_ompt n ulong to void
+  s256_init
+  for i ulong n bound 16384
+    s256_push get ompt_buf i
+  end
+  s256_final
+end
+
+fn save_dig_sel dsel ulong to void
+  for i ulong 32
+    if eq dsel ulong 0
+      put dig_atlas i get sha_out i
+    else
+      if eq dsel ulong 1
+        put dig_mvo i get sha_out i
+      else
+        put dig_s6 i get sha_out i
+      end
+    end
+  end
+end
+
+fn dig_word_le dsel ulong off ulong to ulong
+  v = ulong 0
+  for k ulong 8
+    b = ulong 0
+    if eq dsel ulong 0
+      b = ulong get dig_atlas add off k
+    else
+      if eq dsel ulong 1
+        b = ulong get dig_mvo add off k
+      else
+        b = ulong get dig_s6 add off k
+      end
+    end
+    v = or v shl b mul k 8
+  end
+  ret v
+end
+
+note === Section 3: Buffer Helpers, Integer/Milli Parsers, and Tab Splitter ===
+
+fn buf_b sel ulong pos ulong to ulong
+  if eq sel ulong 0
+    ret ulong get ibuf pos
+  end
+  ret ulong get tbuf pos
+end
+
+fn slice_eq_txt sel ulong off ulong n ulong s view uchar * to bool
+  if ne n len s
+    ret false
+  end
+  for i ulong n bound 256
+    if ne buf_b sel add off i ulong get s i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn slice_has_pfx sel ulong off ulong n ulong s view uchar * to bool
+  sl = len s
+  if lt n sl
+    ret false
+  end
+  for i ulong sl bound 256
+    if ne buf_b sel add off i ulong get s i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn slice_contains sel ulong off ulong n ulong s view uchar * to bool
+  sl = len s
+  if eq sl 0
+    ret false
+  end
+  if lt n sl
+    ret false
+  end
+  lim = add sub n sl 1
+  for i ulong lim bound 256
+    ok = true
+    for j ulong sl bound 64
+      if ne buf_b sel add off add i j ulong get s j
+        ok = false
+        break
+      end
+    end
+    if ok
+      ret true
+    end
+  end
+  ret false
+end
+
+fn slice_eq_slices off1 ulong n1 ulong off2 ulong n2 ulong to bool
+  if ne n1 n2
+    ret false
+  end
+  for i ulong n1 bound 256
+    if ne get ibuf add off1 i get tbuf add off2 i
+      ret false
+    end
+  end
+  ret true
+end
+
+fn split_tabs sel ulong lo ulong hi ulong to ulong
+  nc = ulong 0
+  cur = lo
+  i = lo
+  while lt i hi bound 4096
+    c = buf_b sel i
+    if eq c 9
+      if lt nc MAX_COLS
+        put col_off nc cur
+        put col_len nc sub i cur
+        nc = add nc 1
+      end
+      cur = add i 1
+    end
+    i = add i 1
+  end
+  if lt nc MAX_COLS
+    put col_off nc cur
+    put col_len nc sub hi cur
+    nc = add nc 1
+  end
+  ret nc
+end
+
+fn parse_i64_slice sel ulong off ulong n ulong to long
+  if eq n 0
+    put st 11 1
+    ret long 0
+  end
+  if gt n 20
+    put st 11 1
+    ret long 0
+  end
+  s = ulong 0
+  negf = false
+  if eq buf_b sel off 45
+    negf = true
+    s = ulong 1
+  end
+  if ge s n
+    put st 11 1
+    ret long 0
+  end
+  v = ulong 0
+  for i ulong sub n s bound 20
+    c = buf_b sel add off add s i
+    if lt c 48
+      put st 11 1
+      ret long 0
+    end
+    if gt c 57
+      put st 11 1
+      ret long 0
+    end
+    v = add mul v 10 sub c 48
+  end
+  if negf
+    ret sub long 0 long v
+  end
+  ret long v
+end
+
+fn parse_milli_slice sel ulong off ulong n ulong to long
+  if eq n 0
+    put st 11 1
+    ret long 0
+  end
+  if gt n 24
+    put st 11 1
+    ret long 0
+  end
+  s = ulong 0
+  negf = false
+  if eq buf_b sel off 45
+    negf = true
+    s = ulong 1
+  end
+  if ge s n
+    put st 11 1
+    ret long 0
+  end
+  iv = ulong 0
+  fv = ulong 0
+  fdig = ulong 0
+  seen_dot = false
+  seen_dig = false
+  for i ulong sub n s bound 24
+    c = buf_b sel add off add s i
+    if eq c 46
+      if seen_dot
+        put st 11 1
+        ret long 0
+      end
+      seen_dot = true
+    else
+      if lt c 48
+        put st 11 1
+        ret long 0
+      end
+      if gt c 57
+        put st 11 1
+        ret long 0
+      end
+      seen_dig = true
+      if not seen_dot
+        iv = add mul iv 10 sub c 48
+      else
+        if lt fdig 3
+          fv = add mul fv 10 sub c 48
+          fdig = add fdig 1
+        end
+      end
+    end
+  end
+  if not seen_dig
+    put st 11 1
+    ret long 0
+  end
+  while lt fdig 3 bound 4
+    fv = mul fv 10
+    fdig = add fdig 1
+  end
+  tot = add mul iv 1000 fv
+  if negf
+    ret sub long 0 long tot
+  end
+  ret long tot
+end
+
+fn parse_after_eq_u64 sel ulong off ulong n ulong pfx view uchar * to ulong
+  pl = len pfx
+  if not slice_has_pfx sel off n pfx
+    ret ulong 0
+  end
+  v = parse_i64_slice sel add off pl sub n pl
+  if lt v long 0
+    ret ulong 0
+  end
+  ret ulong v
+end
+
+fn is_digit c ulong to bool
+  if lt c 48
+    ret false
+  end
+  if gt c 57
+    ret false
+  end
+  ret true
+end
+
+fn parse_label_k sel ulong off ulong n ulong to ulong
+  best = ulong 0
+  i = ulong 0
+  while lt i n bound 128
+    c = buf_b sel add off i
+    if is_digit c
+      v = ulong 0
+      j = i
+      while lt j n bound 16
+        cj = buf_b sel add off j
+        if is_digit cj
+          v = add mul v 10 sub cj 48
+          j = add j 1
+        else
+          break
+        end
+      end
+      if ge v 10
+        if lt add j 1 n
+          c1 = buf_b sel add off j
+          c2 = buf_b sel add off add j 1
+          if eq c1 99
+            if eq c2 97
+              best = v
+            end
+          end
+          if eq c1 102
+            if eq c2 117
+              best = v
+            end
+          end
+        end
+      end
+      i = j
+    else
+      i = add i 1
+    end
+  end
+  ret best
+end
+
+fn isqrt_round num ulong den ulong to ulong
+  if eq den 0
+    ret ulong 0
+  end
+  q = div add num div den 2 den
+  if eq q 0
+    ret ulong 0
+  end
+  lo = ulong 0
+  hi = ulong 1000000
+  if lt q hi
+    hi = add q 1
+  end
+  while lt add lo 1 hi bound 64
+    mid = div add lo hi 2
+    if le mul mid mid q
+      lo = mid
+    else
+      hi = mid
+    end
+  end
+  d_lo = sub q mul lo lo
+  d_hi = sub mul add lo 1 add lo 1 q
+  if lt d_hi d_lo
+    ret add lo 1
+  end
+  ret lo
+end
+
+fn i64_abs v long to ulong
+  if lt v long 0
+    ret ulong sub long 0 v
+  end
+  ret ulong v
+end
+
+note === Section 4: Directory Scanner (getdnts) and meaning_vs_op TSV Parser ===
+
+fn u16_le_dir off ulong to ulong
+  b0 = ulong get dir_buf off
+  b1 = ulong get dir_buf add off 1
+  ret or b0 shl b1 8
+end
+
+fn dir_nlen noff ulong lim ulong to ulong
+  for i ulong lim bound 256
+    if eq get dir_buf add noff i uchar 0
+      ret i
+    end
+  end
+  ret lim
+end
+
+fn dir_add_entry noff ulong nlen ulong to void
+  if lt nlen ulong 5
+    ret
+  end
+  base = add noff sub nlen 4
+  if ne get dir_buf base uchar 46
+    ret
+  end
+  if ne get dir_buf add base 1 uchar 116
+    ret
+  end
+  if ne get dir_buf add base 2 uchar 115
+    ret
+  end
+  if ne get dir_buf add base 3 uchar 118
+    ret
+  end
+  cnt = get st 3
+  npos = get st 4
+  if ge cnt ulong 256
+    ret
+  end
+  if gt add npos nlen ulong 16384
+    ret
+  end
+  put dir_off cnt npos
+  put dir_len cnt nlen
+  for j ulong nlen bound 256
+    put dir_names add npos j get dir_buf add noff j
+  end
+  put st 3 add cnt 1
+  put st 4 add npos nlen
+end
+
+fn dir_parse_chunk unr ulong to void
+  off = ulong 0
+  while lt off unr bound 4096
+    if gt add off ulong 19 unr
+      ret
+    end
+    rl = u16_le_dir add off ulong 16
+    if lt rl ulong 20
+      ret
+    end
+    if gt add off rl unr
+      ret
+    end
+    noff = add off ulong 19
+    nlen = dir_nlen noff sub rl ulong 19
+    if gt nlen ulong 0
+      dir_add_entry noff nlen
+    end
+    off = add off rl
+  end
+end
+
+fn dir_swap i ulong j ulong to void
+  o1 = get dir_off i
+  l1 = get dir_len i
+  put dir_off i get dir_off j
+  put dir_len i get dir_len j
+  put dir_off j o1
+  put dir_len j l1
+end
+
+fn dir_name_gt i ulong j ulong to bool
+  o1 = get dir_off i
+  l1 = get dir_len i
+  o2 = get dir_off j
+  l2 = get dir_len j
+  m = l1
+  if lt l2 m
+    m = l2
+  end
+  for k ulong m bound 256
+    b1 = get dir_names add o1 k
+    b2 = get dir_names add o2 k
+    if ne b1 b2
+      ret gt b1 b2
+    end
+  end
+  ret gt l1 l2
+end
+
+fn dir_sort_entries to void
+  cnt = get st 3
+  if le cnt 1
+    ret
+  end
+  for i ulong cnt bound 256
+    for j ulong sub sub cnt 1 i bound 256
+      if dir_name_gt j add j 1
+        dir_swap j add j 1
+      end
+    end
+  end
+end
+
+fn reset_mvo_slot idx ulong to void
+  put mvo_ckpt idx 0
+  put mvo_neur idx 0
+  put mvo_a1_sum idx long 0
+  put mvo_a1_n idx 0
+  put mvo_a1_and idx 0
+  put mvo_a2_sum idx long 0
+  put mvo_a2_n idx 0
+  put mvo_a2_and idx 0
+  put mvo_a3_sum idx long 0
+  put mvo_a3_n idx 0
+  put mvo_a3c_max idx long 0
+  put mvo_a3ab_max idx long 0
+  put mvo_op_dom idx 0
+  put mvo_mn_dom idx 0
+  put mvo_ast_dom idx 0
+  put mvo_deep_n idx 0
+  put mvo_max_d idx 0
+  put mvo_dmax_mn idx long 0
+  put mvo_dmax_op idx long 0
+  put mvo_dmax_df idx long 0
+  put mvo_dmax_ph idx long 0
+  put mvo_dmax_sw idx long 0
+  put mvo_ph_sh idx long 0
+  put mvo_sw_sh idx long 0
+end
+
+fn mvo_handle_prompt_row idx ulong to void
+  arm = parse_i64_slice 0 get col_off 1 get col_len 1
+  vr = parse_i64_slice 0 get col_off 2 get col_len 2
+  tok = parse_i64_slice 0 get col_off 4 get col_len 4
+  act = parse_milli_slice 0 get col_off 9 get col_len 9
+  if ne get st 11 0
+    ret
+  end
+  if eq arm long 1
+    put mvo_a1_sum idx add get mvo_a1_sum idx act
+    put mvo_a1_n idx add get mvo_a1_n idx 1
+    if eq tok long 482
+      put mvo_a1_and idx add get mvo_a1_and idx 1
+    end
+  else
+    if eq arm long 2
+      put mvo_a2_sum idx add get mvo_a2_sum idx act
+      put mvo_a2_n idx add get mvo_a2_n idx 1
+      if eq tok long 482
+        put mvo_a2_and idx add get mvo_a2_and idx 1
+      end
+    else
+      if eq arm long 3
+        put mvo_a3_sum idx add get mvo_a3_sum idx act
+        put mvo_a3_n idx add get mvo_a3_n idx 1
+        if eq vr long 2
+          if gt act get mvo_a3c_max idx
+            put mvo_a3c_max idx act
+          end
+        else
+          if gt act get mvo_a3ab_max idx
+            put mvo_a3ab_max idx act
+          end
+        end
+      end
+    end
+  end
+end
+
+fn mvo_handle_cos_row idx ulong to void
+  dep = parse_i64_slice 0 get col_off 0 get col_len 0
+  cmn = parse_milli_slice 0 get col_off 1 get col_len 1
+  cop = parse_milli_slice 0 get col_off 2 get col_len 2
+  cdf = parse_milli_slice 0 get col_off 3 get col_len 3
+  cph = parse_milli_slice 0 get col_off 4 get col_len 4
+  csw = parse_milli_slice 0 get col_off 5 get col_len 5
+  if ne get st 11 0
+    ret
+  end
+  if gt dep long 1
+    put mvo_deep_n idx add get mvo_deep_n idx 1
+    if gt cop add cmn long 20
+      put mvo_op_dom idx add get mvo_op_dom idx 1
+    end
+    if gt cmn add cop long 20
+      put mvo_mn_dom idx add get mvo_mn_dom idx 1
+    end
+    if gt cdf cmn
+      put mvo_ast_dom idx add get mvo_ast_dom idx 1
+    end
+  end
+  if ge ulong dep get mvo_max_d idx
+    put mvo_max_d idx ulong dep
+    put mvo_dmax_mn idx cmn
+    put mvo_dmax_op idx cop
+    put mvo_dmax_df idx cdf
+    put mvo_dmax_ph idx cph
+    put mvo_dmax_sw idx csw
+  end
+end
+
+fn mvo_handle_class_row idx ulong nc ulong to void
+  for c ulong nc bound 16
+    off = get col_off c
+    ln = get col_len c
+    if slice_has_pfx 0 off ln k_ph_eq
+      put mvo_ph_sh idx long parse_after_eq_u64 0 off ln k_ph_eq
+    end
+    if slice_has_pfx 0 off ln k_sw_eq
+      put mvo_sw_sh idx long parse_after_eq_u64 0 off ln k_sw_eq
+    end
+  end
+end
+
+fn mvo_handle_hdr idx ulong nc ulong to void
+  if ge nc 2
+    o1 = get col_off 1
+    l1 = get col_len 1
+    if ge l1 7
+      if slice_has_pfx 0 o1 l1 k_ckpt_eq
+        ch = ulong get ibuf add o1 6
+        if is_digit ch
+          put mvo_ckpt idx sub ch 48
+        end
+      end
+    end
+  end
+  if ge nc 3
+    put mvo_neur idx parse_after_eq_u64 0 get col_off 2 get col_len 2 k_neur_eq
+  end
+end
+
+fn mvo_dispatch_line idx ulong nc ulong mode ulong to ulong
+  c0o = get col_off 0
+  c0l = get col_len 0
+  if slice_eq_txt 0 c0o c0l k_mvo_hdr
+    mvo_handle_hdr idx nc
+    put st 26 1
+    ret ulong 1
+  end
+  if slice_eq_txt 0 c0o c0l k_arm_sum
+    ret ulong 2
+  end
+  if slice_eq_txt 0 c0o c0l k_lay_cos
+    ret ulong 3
+  end
+  if slice_eq_txt 0 c0o c0l k_class
+    mvo_handle_class_row idx nc
+    ret ulong 4
+  end
+  if eq mode ulong 1
+    if gt c0l 0
+      if is_digit ulong get ibuf c0o
+        if ne nc 11
+          put st 11 1
+          ret mode
+        end
+        mvo_handle_prompt_row idx
+      end
+    end
+  else
+    if eq mode ulong 3
+      if ne nc 7
+        put st 11 1
+        ret mode
+      end
+      mvo_handle_cos_row idx
+    end
+  end
+  ret mode
+end
+
+fn parse_mvo_ibuf idx ulong to bool
+  n = get st 1
+  if eq n 0
+    ret false
+  end
+  reset_mvo_slot idx
+  put st 11 0
+  put st 26 0
+  mode = ulong 0
+  pos = ulong 0
+  while lt pos n bound 4096
+    eol = pos
+    while lt eol n bound 4096
+      if eq get ibuf eol uchar 10
+        break
+      end
+      eol = add eol 1
+    end
+    hi = eol
+    if gt hi pos
+      if eq get ibuf sub hi 1 uchar 13
+        hi = sub hi 1
+      end
+    end
+    if gt hi pos
+      nc = split_tabs 0 pos hi
+      mode = mvo_dispatch_line idx nc mode
+      if ne get st 11 0
+        ret false
+      end
+    end
+    if lt eol n
+      pos = add eol 1
+    else
+      pos = n
+    end
+  end
+  if eq get st 26 0
+    ret false
+  end
+  if eq get mvo_deep_n idx 0
+    ret false
+  end
+  if eq get mvo_a1_n idx 0
+    ret false
+  end
+  ret true
+end
+
+fn build_subpath up ulong e ulong to ulong
+  pos = ulong 0
+  for k ulong up bound 4096
+    put pth pos get pth2 k
+    pos = add pos 1
+  end
+  put pth pos uchar 47
+  pos = add pos 1
+  eo = get dir_off e
+  el = get dir_len e
+  for k ulong el bound 256
+    put pth pos get dir_names add eo k
+    pos = add pos 1
+  end
+  ret pos
+end
+
+fn load_meaning_dir arg_idx ulong to void
+  put st 5 0
+  put st 3 0
+  put st 4 0
+  plen = argread arg_idx pth2 0 4096
+  if le plen 0
+    die t_eio 70
+  end
+  up = ulong plen
+  for i ulong up bound 4096
+    put pth i get pth2 i
+  end
+  fd = int fopen pth 0 up int 0 int 0
+  if lt fd 0
+    die t_eio 70
+  end
+  done = ulong 0
+  is_dir = false
+  while eq done ulong 0 bound 128
+    nr = getdnts fd dir_buf 0 65536
+    if gt nr 0
+      is_dir = true
+      dir_parse_chunk ulong nr
+    else
+      done = ulong 1
+    end
+  end
+  c0 = fclose fd
+  if not is_dir
+    nb = read_file_into 0 up
+    hash_ibuf nb
+    save_dig_sel 1
+    if not parse_mvo_ibuf 0
+      die t_ebad 65
+    end
+    put st 5 1
+    ret
+  end
+  dir_sort_entries
+  dcnt = get st 3
+  if eq dcnt 0
+    die t_ebad 65
+  end
+  mvo_idx = ulong 0
+  for e ulong dcnt bound 256
+    if ge mvo_idx MAX_MVO
+      break
+    end
+    sp = build_subpath up e
+    nb = read_file_into 0 sp
+    if eq mvo_idx 0
+      hash_ibuf nb
+      save_dig_sel 1
+    end
+    if not parse_mvo_ibuf mvo_idx
+      die t_ebad 65
+    end
+    mvo_idx = add mvo_idx 1
+  end
+  if eq mvo_idx 0
+    die t_ebad 65
+  end
+  put st 5 mvo_idx
+end
+
+note === Section 5: Strict 16-Col Atlas Parser & Optional Step 6 Summary Parser ===
+
+fn parse_atlas_dims r ulong to bool
+  put at_d1 r parse_i64_slice 0 get col_off 4 get col_len 4
+  put at_d2 r parse_i64_slice 0 get col_off 5 get col_len 5
+  put at_d3 r parse_i64_slice 0 get col_off 6 get col_len 6
+  put at_d4 r parse_i64_slice 0 get col_off 7 get col_len 7
+  put at_d5 r parse_i64_slice 0 get col_off 8 get col_len 8
+  put at_d6 r parse_i64_slice 0 get col_off 9 get col_len 9
+  put at_d7 r parse_i64_slice 0 get col_off 10 get col_len 10
+  put at_pcold r parse_i64_slice 0 get col_off 11 get col_len 11
+  put at_patlas r parse_i64_slice 0 get col_off 12 get col_len 12
+  flp = parse_i64_slice 0 get col_off 13 get col_len 13
+  gns = parse_i64_slice 0 get col_off 14 get col_len 14
+  if ne get st 11 0
+    ret false
+  end
+  if lt flp long 0
+    ret false
+  end
+  if lt gns long 0
+    ret false
+  end
+  put at_flips r ulong flp
+  put at_gains r ulong gns
+  ret true
+end
+
+fn parse_atlas_label r ulong to bool
+  lo = get col_off 15
+  ll = get col_len 15
+  if eq ll 0
+    ret false
+  end
+  put at_lbl_k r parse_label_k 0 lo ll
+  lfl = ulong 0
+  if slice_contains 0 lo ll k_trunc
+    lfl = or lfl 1
+  end
+  if slice_contains 0 lo ll k_naive
+    lfl = or lfl 2
+  end
+  if slice_contains 0 lo ll k_omia
+    lfl = or lfl 4
+  end
+  if slice_contains 0 lo ll k_both
+    lfl = or lfl 8
+  end
+  if slice_contains 0 lo ll k_rand
+    lfl = or lfl 16
+  end
+  put at_lbl_fl r lfl
+  ret true
+end
+
+fn parse_atlas_row r ulong to bool
+  put st 11 0
+  rid = parse_i64_slice 0 get col_off 0 get col_len 0
+  stp = parse_i64_slice 0 get col_off 1 get col_len 1
+  ocv = parse_i64_slice 0 get col_off 2 get col_len 2
+  ckp = parse_i64_slice 0 get col_off 3 get col_len 3
+  if ne get st 11 0
+    ret false
+  end
+  if le rid long 0
+    ret false
+  end
+  if lt stp long 0
+    ret false
+  end
+  if lt ocv long 0
+    ret false
+  end
+  if lt ckp long 0
+    ret false
+  end
+  if gt r 0
+    if le ulong rid get at_rid sub r 1
+      ret false
+    end
+  end
+  put at_rid r ulong rid
+  put at_step r ulong stp
+  put at_out r ulong ocv
+  put at_ckpt r ulong ckp
+  if not parse_atlas_dims r
+    ret false
+  end
+  ret parse_atlas_label r
+end
+
+fn parse_atlas_ibuf to bool
+  n = get st 1
+  if eq n 0
+    ret false
+  end
+  if ne get ibuf sub n 1 uchar 10
+    ret false
+  end
+  put st 6 0
+  seen_hdr = false
+  r = ulong 0
+  pos = ulong 0
+  while lt pos n bound 4096
+    eol = pos
+    while lt eol n bound 4096
+      if eq get ibuf eol uchar 10
+        break
+      end
+      eol = add eol 1
+    end
+    hi = eol
+    if gt hi pos
+      if eq get ibuf sub hi 1 uchar 13
+        hi = sub hi 1
+      end
+    end
+    if gt hi pos
+      nc = split_tabs 0 pos hi
+      if ne nc 16
+        ret false
+      end
+      if not seen_hdr
+        if not slice_eq_txt 0 get col_off 0 get col_len 0 k_at_hdr
+          ret false
+        end
+        seen_hdr = true
+      else
+        if ge r MAX_ATLAS
+          ret false
+        end
+        if not parse_atlas_row r
+          ret false
+        end
+        r = add r 1
+      end
+    end
+    pos = add eol 1
+  end
+  if not seen_hdr
+    ret false
+  end
+  if eq r 0
+    ret false
+  end
+  put st 6 r
+  ret true
+end
+
+fn load_atlas_file arg_idx ulong to void
+  nb = read_arg_file arg_idx 0
+  hash_ibuf nb
+  save_dig_sel 0
+  if not parse_atlas_ibuf
+    die t_ebad 65
+  end
+end
+
+fn classify_s6_role off ulong ln ulong to ulong
+  if slice_eq_txt 1 off ln k_s6_base
+    ret ulong 1
+  end
+  if slice_eq_txt 1 off ln k_s6_naive
+    ret ulong 2
+  end
+  if slice_eq_txt 1 off ln k_s6_omia
+    ret ulong 3
+  end
+  if slice_eq_txt 1 off ln k_s6_dm1
+    ret ulong 4
+  end
+  if slice_eq_txt 1 off ln k_s6_dm2
+    ret ulong 5
+  end
+  if slice_eq_txt 1 off ln k_s6_db
+    ret ulong 6
+  end
+  ret ulong 0
+end
+
+fn parse_s6_row r ulong to bool
+  put st 11 0
+  role = classify_s6_role get col_off 0 get col_len 0
+  tot = parse_i64_slice 1 get col_off 1 get col_len 1
+  a1 = parse_i64_slice 1 get col_off 2 get col_len 2
+  a2 = parse_i64_slice 1 get col_off 3 get col_len 3
+  a3 = parse_i64_slice 1 get col_off 4 get col_len 4
+  m2 = parse_i64_slice 1 get col_off 5 get col_len 5
+  rc = parse_i64_slice 1 get col_off 6 get col_len 6
+  if ne get st 11 0
+    ret false
+  end
+  if lt tot long 0
+    ret false
+  end
+  put s6_role r role
+  put s6_tot r ulong tot
+  put s6_a1 r ulong a1
+  put s6_a2 r ulong a2
+  put s6_a3 r ulong a3
+  put s6_m2 r ulong m2
+  put s6_rc r ulong rc
+  ret true
+end
+
+fn parse_s6_tbuf to bool
+  n = get st 2
+  if eq n 0
+    ret false
+  end
+  if ne get tbuf sub n 1 uchar 10
+    ret false
+  end
+  put st 21 0
+  seen_hdr = false
+  r = ulong 0
+  pos = ulong 0
+  while lt pos n bound 1024
+    eol = pos
+    while lt eol n bound 4096
+      if eq get tbuf eol uchar 10
+        break
+      end
+      eol = add eol 1
+    end
+    hi = eol
+    if gt hi pos
+      if eq get tbuf sub hi 1 uchar 13
+        hi = sub hi 1
+      end
+    end
+    if gt hi pos
+      nc = split_tabs 1 pos hi
+      if ne nc 7
+        ret false
+      end
+      if not seen_hdr
+        if not slice_eq_txt 1 get col_off 0 get col_len 0 k_s6_hdr
+          ret false
+        end
+        seen_hdr = true
+      else
+        if ge r MAX_S6
+          ret false
+        end
+        if not parse_s6_row r
+          ret false
+        end
+        r = add r 1
+      end
+    end
+    pos = add eol 1
+  end
+  if not seen_hdr
+    ret false
+  end
+  if eq r 0
+    ret false
+  end
+  put st 21 r
+  put st 22 1
+  ret true
+end
+
+fn load_s6_file arg_idx ulong to void
+  nb = read_arg_file arg_idx 1
+  hash_tbuf nb
+  save_dig_sel 2
+  if not parse_s6_tbuf
+    die t_ebad 65
+  end
+end
+
+note === Section 6: OMPT01 Record Helpers & Mechanical Pattern Mining Engine ===
+
+fn set_pat_w idx ulong f ulong v ulong to void
+  put pat_w add mul idx ulong 16 f v
+end
+
+fn get_pat_w idx ulong f ulong to ulong
+  ret get pat_w add mul idx ulong 16 f
+end
+
+fn pack_tag_u64 s view uchar * off ulong to ulong
+  v = ulong 0
+  sl = len s
+  for k ulong 8
+    p = add off k
+    if lt p sl
+      b = ulong get s p
+      v = or v shl b mul k 8
+    end
+  end
+  ret v
+end
+
+fn set_pat_common idx ulong pid ulong fam ulong stfl ulong to void
+  w0 = or pid or shl fam 32 shl stfl 48
+  set_pat_w idx 0 w0
+  w1 = or ulong 4 or shl ulong 7 16 or shl ulong 1 32 shl ulong 1 48
+  set_pat_w idx 1 w1
+  set_pat_w idx 9 I64_SENTINEL
+end
+
+fn set_pat_pred idx ulong pred_val long op ulong conf_m ulong to void
+  set_pat_w idx 8 bitcast ulong pred_val
+  w10 = or ulong 0 or shl op 16 shl conf_m 32
+  set_pat_w idx 10 w10
+end
+
+fn set_pat_gr idx ulong grc ulong grp ulong to void
+  set_pat_w idx 7 or grc shl grp 32
+end
+
+fn set_pat_meta idx ulong dig_sel ulong sem64 ulong tag view uchar * to void
+  set_pat_w idx 11 dig_word_le dig_sel 0
+  set_pat_w idx 12 dig_word_le dig_sel 8
+  set_pat_w idx 13 sem64
+  set_pat_w idx 14 pack_tag_u64 tag 0
+  set_pat_w idx 15 pack_tag_u64 tag 8
+end
+
+fn mvo_accumulate to void
+  nm = get st 5
+  put st 26 0
+  put st 27 0
+  put st 28 0
+  put st 29 0
+  put sg 10 long 0
+  put sg 11 long 0
+  put sg 12 long 0
+  put sg 13 long 0
+  put sg 14 long 0
+  put sg 15 long 0
+  put sg 16 long 999999999
+  for i ulong nm bound 16
+    put st 26 add get st 26 get mvo_op_dom i
+    put st 27 add get st 27 get mvo_mn_dom i
+    put st 28 add get st 28 get mvo_ast_dom i
+    put st 29 add get st 29 get mvo_deep_n i
+    put sg 10 add get sg 10 get mvo_dmax_mn i
+    put sg 11 add get sg 11 get mvo_dmax_op i
+    put sg 12 add get sg 12 get mvo_dmax_df i
+    a1 = div get mvo_a1_sum i long get mvo_a1_n i
+    a2 = long 0
+    if gt get mvo_a2_n i 0
+      a2 = div get mvo_a2_sum i long get mvo_a2_n i
+    end
+    put sg 13 add get sg 13 a1
+    put sg 14 add get sg 14 a2
+    lc = get mvo_a3c_max i
+    if gt lc get sg 15
+      put sg 15 lc
+    end
+    if lt lc get sg 16
+      put sg 16 lc
+    end
+  end
+end
+
+fn mine_pat1_and_pat7 to void
+  mvo_accumulate
+  nm = long get st 5
+  mean_mn = div get sg 10 nm
+  mean_op = div get sg 11 nm
+  mean_df = div get sg 12 nm
+  mean_a1 = div get sg 13 nm
+  mean_a2 = div get sg 14 nm
+  op_gap = sub mean_op mean_mn
+  ast_gap = sub mean_df mean_mn
+  coll = long 0
+  if gt mean_a1 long 0
+    coll = div mul sub mean_a1 mean_a2 long 100 mean_a1
+  end
+  p1_st = ulong 0
+  if gt get st 27 get st 26
+    if gt mean_mn add mean_op long 20
+      if le mean_a1 long 0
+        p1_st = ulong 2
+      else
+        if ge mul mean_a2 long 100 mul mean_a1 long 50
+          p1_st = ulong 2
+        end
+      end
+    end
+  end
+  if eq p1_st 0
+    if gt get st 26 get st 27
+      if gt mean_op add mean_mn long 20
+        p1_st = ulong 1
+      end
+    end
+  end
+  set_pat_common 0 1 1 or p1_st ulong 48
+  set_pat_w 0 2 bitcast ulong op_gap
+  set_pat_w 0 3 bitcast ulong mean_mn
+  set_pat_w 0 4 bitcast ulong get sg 15
+  set_pat_w 0 5 bitcast ulong coll
+  set_pat_w 0 6 bitcast ulong get sg 16
+  set_pat_gr 0 1 3
+  conf1 = ulong 960
+  if eq p1_st 0
+    conf1 = ulong 300
+  end
+  set_pat_pred 0 long 800 1 conf1
+  set_pat_meta 0 1 ulong 0x94318b8e3f80a147 k_p1_tag
+  put sg 0 op_gap
+  put sg 1 get sg 15
+
+  note PAT-007 (slot 6) -- Distributivity Blindness / Syntactic AST Dominance
+  p7_st = ulong 0
+  if gt get st 29 0
+    if gt mul get st 28 2 get st 29
+      if gt ast_gap long 20
+        p7_st = ulong 3
+      end
+    end
+  end
+  set_pat_common 6 7 6 or p7_st ulong 112
+  set_pat_w 6 2 bitcast ulong ast_gap
+  set_pat_w 6 3 bitcast ulong mean_mn
+  set_pat_w 6 4 bitcast ulong mean_df
+  set_pat_w 6 5 get st 28
+  set_pat_w 6 6 get st 29
+  set_pat_gr 6 7 2
+  conf7 = ulong 940
+  if eq p7_st 0
+    conf7 = ulong 200
+  end
+  set_pat_pred 6 long 0 4 conf7
+  set_pat_meta 6 1 ulong 0x6a570007d157b101 k_p7_tag
+  put sg 2 ast_gap
+end
+
+fn pat2_scan to void
+  na = get st 6
+  put st 26 0
+  put st 27 0
+  put st 28 0
+  put st 29 999999
+  put st 30 0
+  put st 31 999999
+  put st 32 0
+  put st 33 0
+  put sg 10 long 0
+  for i ulong na bound 256
+    stp = get at_step i
+    ocv = get at_out i
+    gns = get at_gains i
+    lk = get at_lbl_k i
+    if eq stp 2
+      put sg 10 add get sg 10 get at_d4 i
+      put st 32 add get st 32 1
+      if eq ocv 1
+        if eq gns 0
+          put st 26 add get st 26 1
+          if gt lk get st 27
+            put st 27 lk
+          end
+        end
+      end
+      if ge ocv 2
+        if gt gns 0
+          if eq and get at_lbl_fl i 8 0
+            if le gns 8
+              put st 28 add get st 28 1
+              if gt lk 0
+                if lt lk get st 29
+                  put st 29 lk
+                end
+                if gt lk get st 30
+                  put st 30 lk
+                end
+                if eq get at_ckpt i 5
+                  if lt lk get st 31
+                    put st 31 lk
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+    if eq stp 3
+      if eq ocv 3
+        if gt gns 0
+          put st 33 add get st 33 1
+        end
+      end
+    end
+  end
+end
+
+fn mine_pat2 to void
+  pat2_scan
+  mean_red = long 0
+  if gt get st 32 0
+    mean_red = div get sg 10 long get st 32
+  end
+  min_k = get st 29
+  if eq min_k 999999
+    min_k = ulong 0
+  end
+  c5_k = get st 31
+  if eq c5_k 999999
+    c5_k = min_k
+  end
+  p2_st = ulong 0
+  if ge get st 26 1
+    if ge get st 28 1
+      if ge get st 33 1
+        if ge mean_red long 800
+          if ge get st 30 2
+            p2_st = ulong 3
+          end
+        end
+      end
+    end
+  end
+  set_pat_common 1 2 2 or p2_st ulong 48
+  set_pat_w 1 2 get st 30
+  set_pat_w 1 3 get st 27
+  set_pat_w 1 4 min_k
+  set_pat_w 1 5 bitcast ulong mean_red
+  set_pat_w 1 6 get st 33
+  grp2 = c5_k
+  if eq grp2 0
+    grp2 = ulong 68
+  end
+  set_pat_gr 1 2 grp2
+  conf2 = ulong 950
+  if eq p2_st 0
+    conf2 = ulong 200
+  end
+  set_pat_pred 1 long 850 1 conf2
+  set_pat_meta 1 0 ulong 0x726564756e640002 k_p2_tag
+  put sg 3 mean_red
+end
+
+fn pat3_find_partner i ulong ck ulong ag ulong to ulong
+  na = get st 6
+  for j ulong na bound 256
+    if gt j i
+      if eq get at_ckpt j ck
+        sj = get at_step j
+        if eq get at_out j 3
+          if gt get at_gains j ag
+            if eq sj 3
+              ret sub get at_gains j ag
+            end
+            if eq sj 5
+              ret sub get at_gains j ag
+            end
+          end
+        end
+      end
+    end
+  end
+  ret ulong 0
+end
+
+fn mine_pat3 to void
+  na = get st 6
+  pairs = ulong 0
+  tot_fl = ulong 0
+  tot_bn = ulong 0
+  sum_sh = long 0
+  for i ulong na bound 256
+    if eq get at_step i 2
+      if eq get at_out i 2
+        if gt get at_flips i 0
+          if eq and get at_lbl_fl i 8 0
+            bn = pat3_find_partner i get at_ckpt i get at_gains i
+            if gt bn 0
+              pairs = add pairs 1
+              tot_fl = add tot_fl get at_flips i
+              tot_bn = add tot_bn bn
+              sum_sh = add sum_sh get at_d3 i
+            end
+          end
+        end
+      end
+    end
+  end
+  p3_st = ulong 0
+  eff3 = long 0
+  mean_sh = long 0
+  if ge pairs 1
+    if gt tot_fl 0
+      if gt tot_bn 0
+        p3_st = ulong 3
+        eff3 = long div mul tot_bn 1000 tot_fl
+        mean_sh = div sum_sh long pairs
+      end
+    end
+  end
+  set_pat_common 2 3 3 or p3_st ulong 48
+  set_pat_w 2 2 bitcast ulong eff3
+  set_pat_w 2 3 tot_fl
+  set_pat_w 2 4 tot_bn
+  set_pat_w 2 5 pairs
+  set_pat_w 2 6 bitcast ulong mean_sh
+  set_pat_gr 2 3 2
+  conf3 = ulong 940
+  if eq p3_st 0
+    conf3 = ulong 200
+  end
+  set_pat_pred 2 long 800 1 conf3
+  set_pat_meta 2 0 ulong 0x7370696e65000003 k_p3_tag
+  put sg 4 mean_sh
+end
+
+fn calc_atlas_calibration to void
+  na = get st 6
+  sk = ulong 6
+  if lt na 8
+    sk = div na 3
+  end
+  put st 12 sk
+  neval = ulong 0
+  sc_abs = ulong 0
+  sa_abs = ulong 0
+  sc_sq = ulong 0
+  sa_sq = ulong 0
+  for i ulong na bound 256
+    if gt get at_rid i sk
+      d2 = get at_d2 i
+      ec = i64_abs sub get at_pcold i d2
+      ea = i64_abs sub get at_patlas i d2
+      sc_abs = add sc_abs ec
+      sa_abs = add sa_abs ea
+      sc_sq = add sc_sq mul ec ec
+      sa_sq = add sa_sq mul ea ea
+      neval = add neval 1
+    end
+  end
+  if eq neval 0
+    put st 13 0
+    put st 14 0
+    put st 15 0
+    put st 16 0
+    put st 17 0
+    ret
+  end
+  mc = div add sc_abs div neval 2 neval
+  ma = div add sa_abs div neval 2 neval
+  rc = isqrt_round sc_sq neval
+  ra = isqrt_round sa_sq neval
+  imp = ulong 0
+  if gt mc 0
+    if lt ma mc
+      imp = div mul sub mc ma 100 mc
+    end
+  end
+  put st 13 mc
+  put st 14 ma
+  put st 15 rc
+  put st 16 ra
+  put st 17 imp
+end
+
+fn mine_pat4 to void
+  calc_atlas_calibration
+  na = get st 6
+  has_nv = false
+  nv_d2 = long 0
+  has_pr = false
+  pr_d2 = long 999999
+  for i ulong na bound 256
+    if eq get at_step i 4
+      d2 = get at_d2 i
+      if gt d2 nv_d2
+        nv_d2 = d2
+        has_nv = true
+      end
+      if eq get at_out i 3
+        if lt d2 pr_d2
+          pr_d2 = d2
+          has_pr = true
+        end
+      end
+    end
+  end
+  if not has_pr
+    pr_d2 = long 0
+  end
+  p4_st = ulong 0
+  if has_nv
+    if has_pr
+      if lt pr_d2 nv_d2
+        if gt get st 13 0
+          if lt get st 14 get st 13
+            if lt get st 16 get st 15
+              p4_st = ulong 3
+            end
+          end
+        end
+      end
+    end
+  end
+  set_pat_common 3 4 4 or p4_st ulong 48
+  set_pat_w 3 2 mul get st 17 10
+  set_pat_w 3 3 bitcast ulong nv_d2
+  set_pat_w 3 4 get st 13
+  set_pat_w 3 5 get st 14
+  set_pat_w 3 6 bitcast ulong pr_d2
+  set_pat_gr 3 4 1
+  conf4 = ulong 980
+  if eq p4_st 0
+    conf4 = ulong 200
+  end
+  set_pat_pred 3 long 0 4 conf4
+  set_pat_meta 3 0 ulong 0x6f6d696130310004 k_p4_tag
+  put sg 5 long mul get st 17 10
+end
+
+fn pat5_has_trunc_rec i ulong ck ulong to bool
+  na = get st 6
+  for j ulong na bound 256
+    if gt j i
+      if eq get at_ckpt j ck
+        if eq get at_step j 3
+          if eq get at_out j 3
+            if ge get at_d1 j long 1000
+              ret true
+            end
+          end
+        end
+      end
+    end
+  end
+  ret false
+end
+
+fn mine_pat5 to void
+  na = get st 6
+  sat_cnt = ulong 0
+  sat_d1 = long 0
+  sat_d6 = long 0
+  tr_cnt = ulong 0
+  for i ulong na bound 256
+    stp = get at_step i
+    ocv = get at_out i
+    if eq stp 5
+      if eq ocv 3
+        d1 = get at_d1 i
+        if gt d1 long 0
+          if lt d1 long 1000
+            if eq get at_d2 i long 0
+              sat_cnt = add sat_cnt 1
+              sat_d1 = d1
+              sat_d6 = get at_d6 i
+            end
+          end
+        end
+      end
+    end
+    if eq stp 3
+      if eq ocv 0
+        if eq get at_d1 i long 0
+          if eq get at_d2 i long 0
+            if eq get at_d6 i long 0
+              if eq get at_d7 i long 0
+                if pat5_has_trunc_rec i get at_ckpt i
+                  tr_cnt = add tr_cnt 1
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  p5_st = ulong 0
+  if ge sat_cnt 1
+    if ge tr_cnt 1
+      p5_st = ulong 3
+    else
+      p5_st = ulong 4
+    end
+  else
+    if ge tr_cnt 1
+      p5_st = ulong 4
+    end
+  end
+  set_pat_common 4 5 5 or p5_st ulong 48
+  set_pat_w 4 2 bitcast ulong sat_d1
+  set_pat_w 4 3 ulong 48
+  set_pat_w 4 4 ulong 128
+  set_pat_w 4 5 ulong 1024
+  set_pat_w 4 6 bitcast ulong sat_d6
+  set_pat_gr 4 5 1024
+  conf5 = ulong 950
+  if eq p5_st 0
+    conf5 = ulong 200
+  end
+  set_pat_pred 4 long 1024 1 conf5
+  set_pat_meta 4 0 ulong 0x686f72697a6e0005 k_p5_tag
+end
+
+fn s6_find_role want ulong to ulong
+  ns = get st 21
+  for i ulong ns bound 32
+    if eq get s6_role i want
+      ret i
+    end
+  end
+  ret ulong 999
+end
+
+fn mine_pat6_total_masking to void
+  note PAT-006 (slot 5): TOTAL_SCORE_MASKING_OF_OPERATOR_COLLAPSE
+  p6_st = ulong 0
+  drop_m = long 0
+  infl_m = long 0
+  tot_base = ulong 0
+  tot_nv = ulong 0
+  a3_om = ulong 0
+  if eq get st 22 1
+    bi = s6_find_role 1
+    ni = s6_find_role 2
+    oi_idx = s6_find_role 3
+    if lt bi 32
+      if lt ni 32
+        tot_base = get s6_tot bi
+        tot_nv = get s6_tot ni
+        ba3 = get s6_a3 bi
+        na3 = get s6_a3 ni
+        ba2 = get s6_a2 bi
+        na2 = get s6_a2 ni
+        if lt oi_idx 32
+          a3_om = get s6_a3 oi_idx
+        end
+        if gt ba3 0
+          if lt na3 ba3
+            drop_m = long div mul sub ba3 na3 1000 ba3
+          end
+          if gt na2 ba2
+            infl_m = long div mul sub na2 ba2 1000 ba3
+          end
+        end
+        if eq tot_nv tot_base
+          if lt na3 ba3
+            if gt na2 ba2
+              p6_st = ulong 3
+            end
+          end
+        end
+      end
+    end
+  end
+  set_pat_common 5 6 6 or p6_st ulong 112
+  if eq p6_st 3
+    w1 = or ulong 8 or shl ulong 15 16 or shl ulong 1 32 shl ulong 1 48
+    set_pat_w 5 1 w1
+  end
+  set_pat_w 5 2 bitcast ulong drop_m
+  set_pat_w 5 3 bitcast ulong infl_m
+  set_pat_w 5 4 tot_base
+  set_pat_w 5 5 tot_nv
+  set_pat_w 5 6 a3_om
+  set_pat_gr 5 6 1
+  conf6 = ulong 990
+  if eq p6_st 0
+    conf6 = ulong 200
+  end
+  set_pat_pred 5 long 500 1 conf6
+  dsel6 = ulong 0
+  if eq get st 22 1
+    dsel6 = ulong 2
+  end
+  set_pat_meta 5 dsel6 ulong 0x6d61736b6f700006 k_p6_tag
+  put sg 8 drop_m
+end
+
+fn mine_pat8_dual_cliff to void
+  na = get st 6
+  s_d2 = long 0
+  s_fl = ulong 0
+  has_d = false
+  d_d2 = long 0
+  d_fl = ulong 0
+  d_k = ulong 0
+  for i ulong na bound 256
+    if eq get at_step i 2
+      if eq get at_ckpt i 5
+        if ge get at_out i 2
+          is_dual = false
+          if ne and get at_lbl_fl i 8 0
+            is_dual = true
+          end
+          if ge get at_gains i 12
+            is_dual = true
+          end
+          if is_dual
+            has_d = true
+            d_d2 = get at_d2 i
+            d_fl = get at_flips i
+            d_k = get at_lbl_k i
+          else
+            s_d2 = add s_d2 get at_d2 i
+            s_fl = add s_fl get at_flips i
+          end
+        end
+      end
+    end
+  end
+  p8_st = ulong 0
+  ex_d2 = long 0
+  ex_fl = ulong 0
+  if has_d
+    if gt d_d2 s_d2
+      if gt d_fl s_fl
+        p8_st = ulong 3
+        ex_d2 = sub d_d2 s_d2
+        ex_fl = sub d_fl s_fl
+      end
+    end
+  end
+  set_pat_common 7 8 7 or p8_st ulong 112
+  set_pat_w 7 2 bitcast ulong ex_d2
+  set_pat_w 7 3 bitcast ulong s_d2
+  set_pat_w 7 4 bitcast ulong d_d2
+  set_pat_w 7 5 ex_fl
+  set_pat_w 7 6 d_k
+  grp8 = d_k
+  if eq grp8 0
+    grp8 = ulong 171
+  end
+  set_pat_gr 7 8 grp8
+  conf8 = ulong 920
+  if eq p8_st 0
+    conf8 = ulong 200
+  end
+  set_pat_pred 7 long 1 1 conf8
+  set_pat_meta 7 0 ulong 0x636c696666000008 k_p8_tag
+  put sg 6 ex_d2
+end
+
+fn mine_pat9_scale_traj to void
+  nm = get st 5
+  lo_ck = ulong 999
+  hi_ck = ulong 0
+  lo_idx = ulong 99
+  hi_idx = ulong 99
+  for i ulong nm bound 16
+    ck = get mvo_ckpt i
+    if gt ck 0
+      if lt ck lo_ck
+        lo_ck = ck
+        lo_idx = i
+      end
+      if gt ck hi_ck
+        hi_ck = ck
+        hi_idx = i
+      end
+    end
+  end
+  p9_st = ulong 0
+  ph_ratio = long 0
+  e_ph = long 0
+  l_ph = long 0
+  l_gap = long 0
+  l_sw = long 0
+  if lt lo_idx 16
+    if lt hi_idx 16
+      if lt lo_ck hi_ck
+        e_ph = get mvo_ph_sh lo_idx
+        l_ph = get mvo_ph_sh hi_idx
+        l_gap = sub get mvo_dmax_op hi_idx get mvo_dmax_mn hi_idx
+        l_sw = get mvo_sw_sh hi_idx
+        if gt l_ph long 0
+          ph_ratio = div mul e_ph long 1000 l_ph
+        end
+        if gt e_ph mul l_ph long 2
+          if gt l_gap long 20
+            p9_st = ulong 3
+          end
+        end
+      end
+    end
+  end
+  set_pat_common 8 9 7 or p9_st ulong 112
+  set_pat_w 8 2 bitcast ulong ph_ratio
+  set_pat_w 8 3 bitcast ulong e_ph
+  set_pat_w 8 4 bitcast ulong l_ph
+  set_pat_w 8 5 bitcast ulong l_gap
+  set_pat_w 8 6 bitcast ulong l_sw
+  grp9 = ulong 553
+  if gt l_ph long 0
+    grp9 = ulong l_ph
+  end
+  set_pat_gr 8 9 grp9
+  conf9 = ulong 930
+  if eq p9_st 0
+    conf9 = ulong 200
+  end
+  set_pat_pred 8 long 3403 5 conf9
+  set_pat_meta 8 1 ulong 0x7363616c65000009 k_p9_tag
+  put sg 7 ph_ratio
+end
+
+fn pat_active idx ulong to bool
+  w0 = get_pat_w idx 0
+  st_nib = and shr w0 48 15
+  ret ne st_nib 0
+end
+
+fn add_edge src ulong dst ulong kind ulong wt long h64 ulong to void
+  if not pat_active sub src 1
+    ret
+  end
+  if not pat_active sub dst 1
+    ret
+  end
+  ne_cnt = get st 8
+  if ge ne_cnt MAX_EDGES
+    ret
+  end
+  base = mul ne_cnt 4
+  put edge_w base or src shl dst 32
+  wt_u = and bitcast ulong wt ulong 0xffffffff
+  put edge_w add base 1 or kind shl wt_u 32
+  put edge_w add base 2 h64
+  put edge_w add base 3 ulong 0
+  put st 8 add ne_cnt 1
+end
+
+fn build_causal_edges to void
+  put st 8 0
+  h_mvo = dig_word_le 1 0
+  h_at = dig_word_le 0 0
+  h_s6 = dig_word_le 2 0
+  add_edge 1 7 1 get sg 0 h_mvo
+  add_edge 7 1 3 get sg 2 h_mvo
+  add_edge 9 1 3 get sg 7 h_mvo
+  add_edge 2 8 1 get sg 3 h_at
+  add_edge 3 4 1 get sg 4 h_at
+  add_edge 4 3 2 get sg 5 h_at
+  add_edge 5 2 4 long 1024 h_at
+  add_edge 1 6 1 get sg 8 h_s6
+  add_edge 4 6 2 get sg 5 h_s6
+  add_edge 8 4 2 get sg 6 h_at
+end
+
+fn run_mine_pipeline to void
+  put st 7 9
+  if eq get st 22 1
+    put st 19 ulong 15
+  else
+    put st 19 ulong 7
+  end
+  put st 20 ulong 15
+  mine_pat1_and_pat7
+  mine_pat2
+  mine_pat3
+  mine_pat4
+  mine_pat5
+  mine_pat6_total_masking
+  mine_pat8_dual_cliff
+  mine_pat9_scale_traj
+  build_causal_edges
+end
+
+note === Section 7: patterns.tsv Emitter and check-pred Grader ===
+
+fn emit_status_name st_nib ulong to void
+  if eq st_nib 1
+    ot k_st_op
+    ret
+  end
+  if eq st_nib 2
+    ot k_st_mn
+    ret
+  end
+  if eq st_nib 3
+    ot k_st_det
+    ret
+  end
+  if eq st_nib 4
+    ot k_st_part
+    ret
+  end
+  ot k_st_nd
+end
+
+fn emit_op_name op ulong to void
+  if eq op 1
+    ot k_op_ge
+    ret
+  end
+  if eq op 2
+    ot k_op_le
+    ret
+  end
+  if eq op 3
+    ot k_op_eq
+    ret
+  end
+  if eq op 4
+    ot k_op_gt
+    ret
+  end
+  ot k_op_lt
+end
+
+fn emit_verdict_name pv ulong to void
+  if eq pv 1
+    ot k_pv_ok
+    ret
+  end
+  if eq pv 2
+    ot k_pv_pa
+    ret
+  end
+  if eq pv 3
+    ot k_pv_ref
+    ret
+  end
+  ot k_pv_pre
+end
+
+fn emit_pat_regime pid ulong st_nib ulong to void
+  if eq pid 1
+    if eq st_nib 2
+      ot k_p1_mnr
+    else
+      ot k_p1_reg
+    end
+    ret
+  end
+  if eq pid 2
+    ot k_p2_reg
+    ret
+  end
+  if eq pid 3
+    ot k_p3_reg
+    ret
+  end
+  if eq pid 4
+    ot k_p4_reg
+    ret
+  end
+  if eq pid 5
+    ot k_p5_reg
+    ret
+  end
+  if eq pid 6
+    ot k_p6_reg
+    ret
+  end
+  if eq pid 7
+    ot k_p7_reg
+    ret
+  end
+  if eq pid 8
+    ot k_p8_reg
+    ret
+  end
+  ot k_p9_reg
+end
+
+fn emit_pat_target pid ulong to void
+  if eq pid 1
+    ot k_p1_tgt
+    ret
+  end
+  if eq pid 2
+    ot k_p2_tgt
+    ret
+  end
+  if eq pid 3
+    ot k_p3_tgt
+    ret
+  end
+  if eq pid 4
+    ot k_p4_tgt
+    ret
+  end
+  if eq pid 5
+    ot k_p5_tgt
+    ret
+  end
+  if eq pid 6
+    ot k_p6_tgt
+    ret
+  end
+  if eq pid 7
+    ot k_p7_tgt
+    ret
+  end
+  if eq pid 8
+    ot k_p8_tgt
+    ret
+  end
+  ot k_p9_tgt
+end
+
+fn emit_pat_detail pid ulong to void
+  if eq pid 1
+    ot k_p1_det
+    ret
+  end
+  if eq pid 2
+    ot k_p2_det
+    ret
+  end
+  if eq pid 3
+    ot k_p3_det
+    ret
+  end
+  if eq pid 4
+    ot k_p4_det
+    ret
+  end
+  if eq pid 5
+    ot k_p5_det
+    ret
+  end
+  if eq pid 6
+    ot k_p6_det
+    ret
+  end
+  if eq pid 7
+    ot k_p7_det
+    ret
+  end
+  if eq pid 8
+    ot k_p8_det
+    ret
+  end
+  ot k_p9_det
+end
+
+fn emit_one_tsv_row i ulong to void
+  w0 = get_pat_w i 0
+  pid = and w0 ulong 0xffffffff
+  st_nib = and shr w0 48 15
+  w10 = get_pat_w i 10
+  pv = and w10 ulong 0xffff
+  pop = and shr w10 16 ulong 0xffff
+  conf = div shr w10 32 10
+  ot k_pat_pfx
+  ou3 pid
+  oc 9
+  emit_status_name st_nib
+  oc 9
+  emit_pat_regime pid st_nib
+  oc 9
+  oi bitcast long get_pat_w i 2
+  oc 9
+  oi bitcast long get_pat_w i 4
+  oc 9
+  oi bitcast long get_pat_w i 5
+  oc 9
+  ou conf
+  oc 9
+  if ne st_nib 0
+    ot k_nc_ok
+  else
+    ot k_nc_pe
+  end
+  oc 9
+  emit_pat_target pid
+  oc 9
+  emit_op_name pop
+  oc 9
+  oi bitcast long get_pat_w i 8
+  oc 9
+  emit_verdict_name pv
+  oc 9
+  emit_pat_detail pid
+  oc 10
+end
+
+fn build_patterns_tsv_obuf to void
+  put st 0 0
+  ot t_tsv_hdr
+  np = get st 7
+  for i ulong np bound 32
+    emit_one_tsv_row i
+  end
+end
+
+fn parse_pat_id_slice sel ulong off ulong n ulong to ulong
+  if lt n 5
+    put st 11 1
+    ret ulong 0
+  end
+  if not slice_has_pfx sel off n k_pat_pfx
+    put st 11 1
+    ret ulong 0
+  end
+  v = parse_i64_slice sel add off 4 sub n 4
+  if ne get st 11 0
+    put st 11 1
+    ret ulong 0
+  end
+  if le v long 0
+    put st 11 1
+    ret ulong 0
+  end
+  ret ulong v
+end
+
+fn parse_op_slice sel ulong off ulong n ulong to ulong
+  if slice_eq_txt sel off n k_op_ge
+    ret ulong 1
+  end
+  if slice_eq_txt sel off n k_op_le
+    ret ulong 2
+  end
+  if slice_eq_txt sel off n k_op_eq
+    ret ulong 3
+  end
+  if slice_eq_txt sel off n k_op_gt
+    ret ulong 4
+  end
+  if slice_eq_txt sel off n k_op_lt
+    ret ulong 5
+  end
+  put st 11 1
+  ret ulong 0
+end
+
+fn eval_pred_rule obs long op ulong thr long to bool
+  if eq op 1
+    ret ge obs thr
+  end
+  if eq op 2
+    ret le obs thr
+  end
+  if eq op 3
+    ret eq obs thr
+  end
+  if eq op 4
+    ret gt obs thr
+  end
+  if eq op 5
+    ret lt obs thr
+  end
+  ret false
+end
+
+fn parse_patterns_tsv_ibuf to bool
+  n = get st 1
+  if eq n 0
+    ret false
+  end
+  if ne get ibuf sub n 1 uchar 10
+    ret false
+  end
+  put st 9 0
+  seen_hdr = false
+  r = ulong 0
+  pos = ulong 0
+  while lt pos n bound 2048
+    eol = pos
+    while lt eol n bound 4096
+      if eq get ibuf eol uchar 10
+        break
+      end
+      eol = add eol 1
+    end
+    hi = eol
+    if gt hi pos
+      if eq get ibuf sub hi 1 uchar 13
+        hi = sub hi 1
+      end
+    end
+    if gt hi pos
+      nc = split_tabs 0 pos hi
+      if ne nc 13
+        ret false
+      end
+      if not seen_hdr
+        if not slice_eq_txt 0 get col_off 0 get col_len 0 t_ptsv_h0
+          ret false
+        end
+        seen_hdr = true
+      else
+        if ge r MAX_PREDS
+          ret false
+        end
+        put st 11 0
+        pid = parse_pat_id_slice 0 get col_off 0 get col_len 0
+        pop = parse_op_slice 0 get col_off 9 get col_len 9
+        thr = parse_i64_slice 0 get col_off 10 get col_len 10
+        if ne get st 11 0
+          ret false
+        end
+        put pr_pid r pid
+        put pr_op r pop
+        put pr_thr r thr
+        put pr_toff r get col_off 8
+        put pr_tlen r get col_len 8
+        put pr_seen r 0
+        r = add r 1
+      end
+    end
+    pos = add eol 1
+  end
+  if not seen_hdr
+    ret false
+  end
+  if eq r 0
+    ret false
+  end
+  put st 9 r
+  ret true
+end
+
+fn parse_observed_tsv_tbuf to bool
+  n = get st 2
+  if eq n 0
+    ret false
+  end
+  if ne get tbuf sub n 1 uchar 10
+    ret false
+  end
+  put st 10 0
+  seen_hdr = false
+  r = ulong 0
+  pos = ulong 0
+  while lt pos n bound 2048
+    eol = pos
+    while lt eol n bound 4096
+      if eq get tbuf eol uchar 10
+        break
+      end
+      eol = add eol 1
+    end
+    hi = eol
+    if gt hi pos
+      if eq get tbuf sub hi 1 uchar 13
+        hi = sub hi 1
+      end
+    end
+    if gt hi pos
+      nc = split_tabs 1 pos hi
+      if ne nc 4
+        ret false
+      end
+      if not seen_hdr
+        if not slice_eq_txt 1 get col_off 0 get col_len 0 t_ptsv_h0
+          ret false
+        end
+        seen_hdr = true
+      else
+        if ge r MAX_PREDS
+          ret false
+        end
+        put st 11 0
+        pid = parse_pat_id_slice 1 get col_off 0 get col_len 0
+        val = parse_i64_slice 1 get col_off 2 get col_len 2
+        if ne get st 11 0
+          ret false
+        end
+        put ob_pid r pid
+        put ob_val r val
+        put ob_toff r get col_off 1
+        put ob_tlen r get col_len 1
+        if slice_has_pfx 1 get col_off 3 get col_len 3 k_part_pfx
+          put ob_part r 1
+        else
+          put ob_part r 0
+        end
+        r = add r 1
+      end
+    end
+    pos = add eol 1
+  end
+  if not seen_hdr
+    ret false
+  end
+  if eq r 0
+    ret false
+  end
+  put st 10 r
+  ret true
+end
+
+fn emit_grade_line opid ulong i ulong j ulong ok bool to void
+  ot t_chk_row
+  ou3 opid
+  oc 9
+  oslice_tb get ob_toff i get ob_tlen i
+  ot t_obs2_k
+  oi get ob_val i
+  ot t_rul_k
+  emit_op_name get pr_op j
+  oc 58
+  oi get pr_thr j
+  ot t_pst_k
+  if ok
+    if eq get ob_part i 1
+      ot k_pv_pa
+    else
+      ot k_pv_ok
+    end
+  else
+    ot k_pv_ref
+  end
+  oc 10
+end
+
+fn cmd_check_pred to int
+  nb1 = read_arg_file 2 0
+  nb2 = read_arg_file 3 1
+  if not parse_patterns_tsv_ibuf
+    die t_ebad 65
+  end
+  if not parse_observed_tsv_tbuf
+    die t_ebad 65
+  end
+  np = get st 9
+  no = get st 10
+  put st 26 0
+  put st 27 0
+  put st 28 0
+  put st 29 0
+  put st 0 0
+  for i ulong no bound 64
+    opid = get ob_pid i
+    for j ulong np bound 64
+      if eq get pr_pid j opid
+        if slice_eq_slices get pr_toff j get pr_tlen j get ob_toff i get ob_tlen i
+          ok = eval_pred_rule get ob_val i get pr_op j get pr_thr j
+          put pr_seen j 1
+          put st 26 add get st 26 1
+          if ok
+            if eq get ob_part i 1
+              put st 28 add get st 28 1
+            else
+              put st 27 add get st 27 1
+            end
+          else
+            put st 29 add get st 29 1
+          end
+          emit_grade_line opid i j ok
+          break
+        end
+      end
+    end
+  end
+  ungr = sub np get st 26
+  ot t_chk_sum
+  ou get st 26
+  ot t_conf_k
+  ou get st 27
+  ot t_part_k
+  ou get st 28
+  ot t_ref_k
+  ou get st 29
+  ot t_ungr_k
+  ou ungr
+  oc 10
+  oflush_fd 1
+  if eq get st 26 0
+    ret int 65
+  end
+  if gt get st 29 0
+    ret int 1
+  end
+  ret int 0
+end
+
+note === Section 8: OMPT01 Binary Pack, Verify, Grade, and Self-Verifying .om Export ===
+
+fn ompt_wr64 off ulong v ulong to void
+  for k ulong 8
+    put ompt_buf add off k uchar and shr v mul k 8 255
+  end
+end
+
+fn ompt_rd64 off ulong to ulong
+  v = ulong 0
+  for k ulong 8
+    v = or v shl ulong get ompt_buf add off k mul k 8
+  end
+  ret v
+end
+
+fn seal_ompt_image to ulong
+  np = get st 7
+  ne_cnt = get st 8
+  pay = add OMPT_HDR_SZ add mul np OMPT_REC_SZ mul ne_cnt OMPT_EDGE_SZ
+  tot = add pay OMPT_SHA_SZ
+  if gt tot ulong 16384
+    die t_ebad 65
+  end
+  ompt_wr64 0 OMPT_MAGIC
+  ompt_wr64 8 or ulong 1 shl get st 20 32
+  ompt_wr64 16 or np shl ne_cnt 32
+  ompt_wr64 24 get st 19
+  ompt_wr64 32 dig_word_le 0 0
+  ompt_wr64 40 dig_word_le 0 8
+  ompt_wr64 48 pay
+  ompt_wr64 56 ulong 0
+  for i ulong np bound 32
+    base = add OMPT_HDR_SZ mul i OMPT_REC_SZ
+    for f ulong 16
+      ompt_wr64 add base mul f 8 get_pat_w i f
+    end
+  end
+  ebase = add OMPT_HDR_SZ mul np OMPT_REC_SZ
+  for j ulong ne_cnt bound 64
+    base = add ebase mul j OMPT_EDGE_SZ
+    for f ulong 4
+      ompt_wr64 add base mul f 8 get edge_w add mul j 4 f
+    end
+  end
+  hash_ompt pay
+  for k ulong 32
+    put ompt_buf add pay k get sha_out k
+  end
+  put st 18 tot
+  ret tot
+end
+
+fn verify_ompt_edges np ulong ne_cnt ulong to bool
+  ebase = add OMPT_HDR_SZ mul np OMPT_REC_SZ
+  for j ulong ne_cnt bound 64
+    ew0 = ompt_rd64 add ebase mul j OMPT_EDGE_SZ
+    sp = and ew0 ulong 0xffffffff
+    dp = shr ew0 32
+    if eq sp 0
+      ret false
+    end
+    if gt sp np
+      ret false
+    end
+    if eq dp 0
+      ret false
+    end
+    if gt dp np
+      ret false
+    end
+  end
+  ret true
+end
+
+fn verify_ompt_loaded to bool
+  tot = get st 18
+  if lt tot add OMPT_HDR_SZ OMPT_SHA_SZ
+    ret false
+  end
+  if ne rem tot 8 0
+    ret false
+  end
+  if ne ompt_rd64 0 OMPT_MAGIC
+    ret false
+  end
+  w1 = ompt_rd64 8
+  if ne and w1 ulong 0xffffffff ulong 1
+    ret false
+  end
+  w2 = ompt_rd64 16
+  np = and w2 ulong 0xffffffff
+  ne_cnt = shr w2 32
+  if eq np 0
+    ret false
+  end
+  if gt np MAX_PATS
+    ret false
+  end
+  if gt ne_cnt MAX_EDGES
+    ret false
+  end
+  pay = ompt_rd64 48
+  exp_pay = add OMPT_HDR_SZ add mul np OMPT_REC_SZ mul ne_cnt OMPT_EDGE_SZ
+  if ne pay exp_pay
+    ret false
+  end
+  if ne tot add pay OMPT_SHA_SZ
+    ret false
+  end
+  if ne ompt_rd64 56 ulong 0
+    ret false
+  end
+  hash_ompt pay
+  for k ulong 32
+    if ne get ompt_buf add pay k get sha_out k
+      ret false
+    end
+  end
+  if not verify_ompt_edges np ne_cnt
+    ret false
+  end
+  put st 7 np
+  put st 8 ne_cnt
+  put st 19 ompt_rd64 24
+  put st 20 shr w1 32
+  ret true
+end
+
+fn cmd_mine_0c has_s6 bool to int
+  put st 21 0
+  put st 22 0
+  load_meaning_dir 2
+  load_atlas_file 3
+  if has_s6
+    load_s6_file 5
+  end
+  run_mine_pipeline
+  build_patterns_tsv_obuf
+  write_obuf_file 4
+  put st 0 0
+  ot t_mine_ok
+  ou get st 7
+  ot t_edges_k
+  ou get st 8
+  ot t_pat1_k
+  emit_status_name and shr get_pat_w 0 0 48 15
+  ot t_pat4_k
+  emit_status_name and shr get_pat_w 3 0 48 15
+  ot t_pat6_k
+  emit_status_name and shr get_pat_w 5 0 48 15
+  ot t_maec_k
+  ou get st 13
+  ot t_maea_k
+  ou get st 14
+  ot t_imp_k
+  ou get st 17
+  oc 10
+  oflush_fd 1
+  ret int 0
+end
+
+fn cmd_pack_ompt has_s6 bool to int
+  put st 21 0
+  put st 22 0
+  load_meaning_dir 2
+  load_atlas_file 3
+  if has_s6
+    load_s6_file 5
+  end
+  run_mine_pipeline
+  tot = seal_ompt_image
+  write_ompt_file 4 tot
+  hash_ompt tot
+  put st 0 0
+  ot t_pack_ok
+  ou tot
+  ot t_pats_k
+  ou get st 7
+  ot t_edges_k
+  ou get st 8
+  ot t_sha_k
+  ohex32_sha
+  oc 10
+  oflush_fd 1
+  ret int 0
+end
+
+fn emit_verify_pat_row i ulong to void
+  base = add OMPT_HDR_SZ mul i OMPT_REC_SZ
+  w0 = ompt_rd64 base
+  ot t_ver_row
+  ou3 and w0 ulong 0xffffffff
+  ot t_fam_k
+  ou and shr w0 32 ulong 0xffff
+  ot t_st_k
+  emit_status_name and shr w0 48 15
+  ot t_eff_k
+  oi bitcast long ompt_rd64 add base 16
+  ot t_ctl_k
+  oi bitcast long ompt_rd64 add base 24
+  w7 = ompt_rd64 add base 56
+  ot t_grc_k
+  ou and w7 ulong 0xffffffff
+  ot t_grp_k
+  ou shr w7 32
+  ot t_pv_k
+  emit_verdict_name and ompt_rd64 add base 80 ulong 0xffff
+  ot t_pre_k
+  oi bitcast long ompt_rd64 add base 64
+  ot t_obs_k
+  oi bitcast long ompt_rd64 add base 72
+  oc 10
+end
+
+fn emit_verify_edge_row ebase ulong j ulong to void
+  eb = add ebase mul j OMPT_EDGE_SZ
+  ew0 = ompt_rd64 eb
+  ew1 = ompt_rd64 add eb 8
+  wt_u = shr ew1 32
+  wt_i = int and wt_u ulong 0xffffffff
+  ot t_edg_row
+  ou3 and ew0 ulong 0xffffffff
+  ot t_dst_k
+  ou3 shr ew0 32
+  ot t_ek_k
+  ou and ew1 ulong 0xffffffff
+  ot t_wt_k
+  oi long wt_i
+  oc 10
+end
+
+fn cmd_verify_ompt to int
+  tot = read_arg_file 2 2
+  if not verify_ompt_loaded
+    die t_ebad 65
+  end
+  hash_ompt tot
+  np = get st 7
+  ne_cnt = get st 8
+  put st 0 0
+  ot t_ver_ok
+  ou tot
+  ot t_pats_k
+  ou np
+  ot t_edges_k
+  ou ne_cnt
+  ot t_sha_k
+  ohex32_sha
+  oc 10
+  for i ulong np bound 32
+    emit_verify_pat_row i
+  end
+  ebase = add OMPT_HDR_SZ mul np OMPT_REC_SZ
+  for j ulong ne_cnt bound 64
+    emit_verify_edge_row ebase j
+  end
+  oflush_fd 1
+  ret int 0
+end
+
+fn cmd_export_om to int
+  tot = read_arg_file 2 2
+  if not verify_ompt_loaded
+    die t_ebad 65
+  end
+  tw = div tot 8
+  pay = sub tot OMPT_SHA_SZ
+  put st 0 0
+  ot e_hdr0
+  ot e_c_w
+  ou tw
+  ot e_c_b
+  ou tot
+  ot e_c_p
+  ou pay
+  ot e_c_m
+  ot e_globs
+  ou tw
+  ot e_globs2
+  for i ulong tw bound 2048
+    w = ompt_rd64 mul i 8
+    ot e_put_p
+    ou i
+    ot e_put_m
+    ohex64 w
+    oc 10
+  end
+  ot e_fn_mid
+  ot e_sha_a
+  ot e_sha_b
+  ot e_sha_c
+  ot e_sha_d
+  ot e_ver_fn
+  ot e_main_fn
+  write_obuf_file 3
+  hash_ompt tot
+  put st 0 0
+  ot t_exp_ok
+  ou tw
+  ot t_pats_k
+  ou get st 7
+  ot t_edges_k
+  ou get st 8
+  ot t_sha_k
+  ohex32_sha
+  oc 10
+  oflush_fd 1
+  ret int 0
+end
+
+fn cmd_export_tsv to int
+  tot = read_arg_file 2 2
+  if not verify_ompt_loaded
+    die t_ebad 65
+  end
+  np = get st 7
+  for i ulong np bound 32
+    base = add OMPT_HDR_SZ mul i OMPT_REC_SZ
+    for f ulong 16
+      set_pat_w i f ompt_rd64 add base mul f 8
+    end
+  end
+  build_patterns_tsv_obuf
+  write_obuf_file 3
+  put st 0 0
+  ot t_mine_ok
+  ou np
+  ot t_edges_k
+  ou get st 8
+  oc 10
+  oflush_fd 1
+  ret int 0
+end
+
+fn target_ms_bit off ulong n ulong to ulong
+  if slice_has_pfx 1 off n k_m0c_s6
+    ret ulong 8
+  end
+  if slice_has_pfx 1 off n k_ph1
+    ret ulong 16
+  end
+  if slice_has_pfx 1 off n k_ph2
+    ret ulong 32
+  end
+  ret ulong 0
+end
+
+fn grade_one_ompt_pat i ulong p ulong to void
+  base = add OMPT_HDR_SZ mul p OMPT_REC_SZ
+  oval = get ob_val i
+  w8 = ompt_rd64 add base 64
+  w10 = ompt_rd64 add base 80
+  pop = and shr w10 16 ulong 0xffff
+  ok = eval_pred_rule oval pop bitcast long w8
+  pv = ulong 3
+  if ok
+    if eq get ob_part i 1
+      pv = ulong 2
+      put st 28 add get st 28 1
+    else
+      pv = ulong 1
+      put st 27 add get st 27 1
+    end
+  else
+    put st 29 add get st 29 1
+  end
+  put st 26 add get st 26 1
+  ompt_wr64 add base 72 bitcast ulong oval
+  ompt_wr64 add base 80 or and w10 ulong 0xffffffffffff0000 pv
+  mbit = target_ms_bit get ob_toff i get ob_tlen i
+  if ne mbit 0
+    w1 = ompt_rd64 add base 8
+    mver = or and shr w1 16 ulong 0xffff mbit
+    ompt_wr64 add base 8 or and w1 ulong 0xffffffff0000ffff shl mver 16
+    put st 19 or get st 19 mbit
+  end
+end
+
+fn cmd_grade_ompt to int
+  tot = read_arg_file 2 2
+  if not verify_ompt_loaded
+    die t_ebad 65
+  end
+  nb_obs = read_arg_file 3 1
+  if not parse_observed_tsv_tbuf
+    die t_ebad 65
+  end
+  np = get st 7
+  no = get st 10
+  put st 26 0
+  put st 27 0
+  put st 28 0
+  put st 29 0
+  for i ulong no bound 64
+    opid = get ob_pid i
+    for p ulong np bound 32
+      base = add OMPT_HDR_SZ mul p OMPT_REC_SZ
+      w0 = ompt_rd64 base
+      if eq and w0 ulong 0xffffffff opid
+        grade_one_ompt_pat i p
+        break
+      end
+    end
+  end
+  if eq get st 26 0
+    die t_ebad 65
+  end
+  ompt_wr64 24 get st 19
+  pay = sub tot OMPT_SHA_SZ
+  hash_ompt pay
+  for k ulong 32
+    put ompt_buf add pay k get sha_out k
+  end
+  write_ompt_file 4 tot
+  hash_ompt tot
+  put st 0 0
+  ot t_grd_ok
+  ou get st 26
+  ot t_conf_k
+  ou get st 27
+  ot t_part_k
+  ou get st 28
+  ot t_ref_k
+  ou get st 29
+  ot t_sha_k
+  ohex32_sha
+  oc 10
+  oflush_fd 1
+  ret int 0
+end
+
+note === Section 9: Built-In Negative Control Self-Test & CLI Dispatcher ===
+
+fn seed_synth_mvo op_first bool to void
+  put st 5 1
+  reset_mvo_slot 0
+  put mvo_ckpt 0 5
+  put mvo_neur 0 1229
+  put mvo_a1_n 0 9
+  put mvo_a2_n 0 9
+  put mvo_a3_n 0 9
+  put mvo_deep_n 0 4
+  put mvo_max_d 0 19
+  if op_first
+    put mvo_a1_sum 0 long 76302
+    put mvo_a2_sum 0 long 16623
+    put mvo_a3c_max 0 long 684
+    put mvo_op_dom 0 4
+    put mvo_mn_dom 0 0
+    put mvo_ast_dom 0 4
+    put mvo_dmax_mn 0 long 681
+    put mvo_dmax_op 0 long 755
+    put mvo_dmax_df 0 long 735
+  else
+    put mvo_a1_sum 0 long 75600
+    put mvo_a2_sum 0 long 72900
+    put mvo_a3c_max 0 long 0
+    put mvo_op_dom 0 0
+    put mvo_mn_dom 0 4
+    put mvo_ast_dom 0 0
+    put mvo_dmax_mn 0 long 920
+    put mvo_dmax_op 0 long 640
+    put mvo_dmax_df 0 long 610
+  end
+end
+
+fn seed_flat_atlas broken_pred bool to void
+  put st 6 8
+  for i ulong 8
+    put at_rid i add i 1
+    put at_step i 2
+    put at_out i 1
+    put at_ckpt i 5
+    put at_d1 i long 0
+    put at_d2 i long 0
+    put at_d3 i long 0
+    put at_d4 i long 0
+    put at_d5 i long 0
+    put at_d6 i long 0
+    put at_d7 i long 0
+    put at_pcold i long 0
+    put at_patlas i long 0
+    put at_flips i 0
+    put at_gains i 0
+    put at_lbl_k i 0
+    put at_lbl_fl i 0
+  end
+  if broken_pred
+    put at_step 6 4
+    put at_out 6 2
+    put at_d2 6 long 500
+    put at_pcold 6 long 400
+    put at_patlas 6 long 900
+    put at_step 7 4
+    put at_out 7 3
+    put at_d2 7 long 0
+    put at_pcold 7 long 100
+    put at_patlas 7 long 500
+  end
+end
+
+fn seed_synth_s6 masked bool to void
+  put st 21 2
+  put st 22 1
+  put s6_role 0 1
+  put s6_tot 0 22
+  put s6_a1 0 6
+  put s6_a2 0 0
+  put s6_a3 0 6
+  put s6_role 1 2
+  put s6_tot 1 22
+  put s6_a1 1 6
+  if masked
+    put s6_a2 1 6
+    put s6_a3 1 0
+  else
+    put s6_a2 1 0
+    put s6_a3 1 6
+  end
+end
+
+fn vc_check_1_and_6 to bool
+  seed_synth_mvo true
+  mine_pat1_and_pat7
+  s1a = and shr get_pat_w 0 0 48 15
+  s7a = and shr get_pat_w 6 0 48 15
+  seed_synth_mvo false
+  mine_pat1_and_pat7
+  s1b = and shr get_pat_w 0 0 48 15
+  s7b = and shr get_pat_w 6 0 48 15
+  if ne s1a 1
+    ret false
+  end
+  if ne s7a 3
+    ret false
+  end
+  if ne s1b 2
+    ret false
+  end
+  if ne s7b 0
+    ret false
+  end
+  ret true
+end
+
+fn vc_check_flat to bool
+  seed_flat_atlas false
+  mine_pat2
+  mine_pat3
+  mine_pat4
+  mine_pat5
+  mine_pat8_dual_cliff
+  if ne and shr get_pat_w 1 0 48 15 0
+    ret false
+  end
+  if ne and shr get_pat_w 2 0 48 15 0
+    ret false
+  end
+  if ne and shr get_pat_w 3 0 48 15 0
+    ret false
+  end
+  if ne and shr get_pat_w 4 0 48 15 0
+    ret false
+  end
+  if ne and shr get_pat_w 7 0 48 15 0
+    ret false
+  end
+  ret true
+end
+
+fn vc_check_masking to bool
+  seed_synth_s6 true
+  mine_pat6_total_masking
+  s6a = and shr get_pat_w 5 0 48 15
+  seed_synth_s6 false
+  mine_pat6_total_masking
+  s6b = and shr get_pat_w 5 0 48 15
+  if ne s6a 3
+    ret false
+  end
+  if ne s6b 0
+    ret false
+  end
+  ret true
+end
+
+fn cmd_verify_controls to int
+  pass = ulong 0
+  fail = ulong 0
+  if vc_check_1_and_6
+    pass = add pass 1
+  else
+    fail = add fail 1
+  end
+  if vc_check_flat
+    pass = add pass 1
+  else
+    fail = add fail 1
+  end
+  seed_flat_atlas true
+  mine_pat4
+  if eq and shr get_pat_w 3 0 48 15 0
+    pass = add pass 1
+  else
+    fail = add fail 1
+  end
+  if vc_check_masking
+    pass = add pass 1
+  else
+    fail = add fail 1
+  end
+  r_ok = eval_pred_rule long 100 1 long 50
+  r_no = eval_pred_rule long 10 1 long 50
+  if r_ok
+    if not r_no
+      pass = add pass 1
+    else
+      fail = add fail 1
+    end
+  else
+    fail = add fail 1
+  end
+  put ibuf 0 uchar 49
+  put ibuf 1 uchar 120
+  put ibuf 2 uchar 50
+  put st 11 0
+  junk = parse_i64_slice 0 0 3
+  e1 = get st 11
+  put st 1 3
+  a_ok = parse_atlas_ibuf
+  if ne e1 0
+    if not a_ok
+      pass = add pass 1
+    else
+      fail = add fail 1
+    end
+  else
+    fail = add fail 1
+  end
+  put st 0 0
+  if eq fail 0
+    ot t_vc_ok
+  else
+    ot t_vc_no
+  end
+  ou pass
+  ot t_fail_k
+  ou fail
+  oc 10
+  oflush_fd 1
+  if eq fail 0
+    ret int 0
+  end
+  ret int 1
+end
+
+fn main to int
+  ac = argcnt
+  if lt ac long 2
+    die t_usage 2
+  end
+  if arg_eq 1 c_mine
+    if eq ac long 5
+      ret cmd_mine_0c false
+    end
+    if eq ac long 6
+      ret cmd_mine_0c true
+    end
+    die t_usage 2
+  end
+  if arg_eq 1 c_chk
+    if ne ac long 4
+      die t_usage 2
+    end
+    ret cmd_check_pred
+  end
+  if arg_eq 1 c_vctrl
+    ret cmd_verify_controls
+  end
+  if arg_eq 1 c_pack
+    if eq ac long 5
+      ret cmd_pack_ompt false
+    end
+    if eq ac long 6
+      ret cmd_pack_ompt true
+    end
+    die t_usage 2
+  end
+  if arg_eq 1 c_ver
+    if ne ac long 3
+      die t_usage 2
+    end
+    ret cmd_verify_ompt
+  end
+  if arg_eq 1 c_exp
+    if ne ac long 4
+      die t_usage 2
+    end
+    ret cmd_export_om
+  end
+  if arg_eq 1 c_exptsv
+    if ne ac long 4
+      die t_usage 2
+    end
+    ret cmd_export_tsv
+  end
+  if arg_eq 1 c_grd
+    if ne ac long 5
+      die t_usage 2
+    end
+    ret cmd_grade_ompt
+  end
+  die t_usage 2
+  ret int 2
+end
