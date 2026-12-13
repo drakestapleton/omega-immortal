@@ -20,6 +20,11 @@ const L11DOWN ulong 151281664
 const HDR_SZ ulong 256
 const WIT_SZ ulong 128
 const PROBE_SZ ulong 384
+const PROBE_SZ_V2 ulong 1536
+const PROMPT_CAP_V1 ulong 208
+const PREFIX_CAP_V1 ulong 128
+const PROMPT_CAP_V2 ulong 464
+const PREFIX_CAP_V2 ulong 1024
 const NEUR_SZ ulong 32
 const BIND_SZ ulong 16544
 
@@ -54,7 +59,7 @@ global fp_r ulong 4
 global wit_res ulong 5
 
 text hexch "0123456789abcdef"
-text t_usage "usage: cortex_ir fingerprint-demo|build|bind-neuron|bind-words|verify|inspect|check-verdict ...\n"
+text t_usage "usage: cortex_ir fingerprint-demo|build|build-v2|bind-neuron|bind-words|verify|inspect|check-verdict ...\n"
 text t_err_io "cortex_ir: I/O failure\n"
 text t_err_bad "cortex_ir: invalid record, hash, witness, or verdict\n"
 text t_ok_ver "OMUM01_VERIFY_OK\n"
@@ -63,6 +68,7 @@ text t_ok_bnd "OMUM01_BIND_OK\n"
 text t_ok_chk "VERDICT_CHECK_OK\n"
 text c_fpd "fingerprint-demo"
 text c_bld "build"
+text c_bld2 "build-v2"
 text c_bnd "bind-neuron"
 text c_bnw "bind-words"
 text c_ver "verify"
@@ -91,6 +97,8 @@ text t_im7 "\tsem_id="
 text t_im8 "\twit_a="
 text t_im9 "\twit_b="
 text t_im10 "\twit_diff="
+text t_im11 "\tver="
+text t_im12 "\tprefix_cap="
 text t_bline "BINDING\tlayer="
 text t_bn "\tneuron="
 text t_bu "\tbits_up="
@@ -734,6 +742,74 @@ fn tbuf_next_sep pos ulong lim ulong sep uchar to ulong
   ret lim
 end
 
+fn probe_stride ver ulong to ulong
+  if eq ver 1
+    ret PROBE_SZ
+  end
+  if eq ver 2
+    ret PROBE_SZ_V2
+  end
+  ret 0
+end
+
+fn parse_probes_v2_into_fbuf sz ulong base_off ulong to ulong
+  cnt = ulong 0
+  p = ulong 0
+  while lt p sz bound 16384
+    eol = tbuf_next_sep p sz uchar 10
+    if and gt eol p lt cnt 128
+      t1 = tbuf_next_sep p eol uchar 9
+      t2 = tbuf_next_sep add t1 1 eol uchar 9
+      t3 = tbuf_next_sep add t2 1 eol uchar 9
+      t4 = tbuf_next_sep add t3 1 eol uchar 9
+      t5 = tbuf_next_sep add t4 1 eol uchar 9
+      roff = add base_off mul cnt PROBE_SZ_V2
+      for z ulong PROBE_SZ_V2
+        put fbuf add roff z uchar 0
+      end
+      wr64_fbuf roff tbuf_u64 p t1
+      wr64_fbuf add roff 8 tbuf_u64 add t1 1 t2
+      wr64_fbuf add roff 16 tbuf_u64 add t2 1 t3
+      wr64_fbuf add roff 24 tbuf_u64 add t3 1 t4
+      ps = add t4 1
+      pl = ulong 0
+      if lt ps t5
+        pl = sub t5 ps
+      end
+      if gt pl PROMPT_CAP_V2
+        die t_err_bad 65
+      end
+      wr64_fbuf add roff 32 pl
+      for j ulong pl bound 464
+        c = get tbuf add ps j
+        if eq c uchar 124
+          c = uchar 10
+        end
+        put fbuf add add roff 48 j c
+      end
+      xs = add t5 1
+      xl = ulong 0
+      if lt xs eol
+        xl = sub eol xs
+      end
+      if gt xl PREFIX_CAP_V2
+        die t_err_bad 65
+      end
+      wr64_fbuf add roff 40 xl
+      for j ulong xl bound 1024
+        c = get tbuf add xs j
+        if eq c uchar 124
+          c = uchar 10
+        end
+        put fbuf add add roff 512 j c
+      end
+      cnt = add cnt 1
+    end
+    p = add eol 1
+  end
+  ret cnt
+end
+
 fn parse_probes_into_fbuf sz ulong base_off ulong to ulong
   cnt = ulong 0
   p = ulong 0
@@ -834,7 +910,7 @@ fn finalize_omum_file total ulong sec_a_end ulong to void
   end
 end
 
-fn cmd_build to int
+fn cmd_build_ver ver ulong to int
   if ne argcnt 13
     die t_usage 2
   end
@@ -845,7 +921,11 @@ fn cmd_build to int
   rtok = parse_u64_arg 7
   mmil = parse_u64_arg 8
   parse_hex32_arg 9 0
-  rc = enlarge fbuf 131072
+  bufcap = ulong 131072
+  if eq ver 2
+    bufcap = ulong 262144
+  end
+  rc = enlarge fbuf bufcap
   if lt rc 0
     die t_err_io 70
   end
@@ -853,13 +933,18 @@ fn cmd_build to int
     put fbuf i uchar 0
   end
   psz = read_all_into_tbuf 11
-  pcnt = parse_probes_into_fbuf psz add HDR_SZ WIT_SZ
+  pcnt = ulong 0
+  if eq ver 2
+    pcnt = parse_probes_v2_into_fbuf psz add HDR_SZ WIT_SZ
+  else
+    pcnt = parse_probes_into_fbuf psz add HDR_SZ WIT_SZ
+  end
   nsz = read_all_into_tbuf 12
-  noffs = add add HDR_SZ WIT_SZ mul pcnt PROBE_SZ
+  noffs = add add HDR_SZ WIT_SZ mul pcnt probe_stride ver
   ncnt = parse_neurons_into_fbuf nsz noffs
   total = add noffs mul ncnt NEUR_SZ
   wr64_fbuf 0 OMUM_MAGIC
-  wr32_fbuf 8 1
+  wr32_fbuf 8 ver
   flags = ulong 8
   if eq fam 1
     flags = or flags 3
@@ -936,6 +1021,14 @@ fn cmd_build to int
   ret 0
 end
 
+fn cmd_build to int
+  ret cmd_build_ver 1
+end
+
+fn cmd_build_v2 to int
+  ret cmd_build_ver 2
+end
+
 fn read_omc1_word fd int widx ulong to ulong
   pos = add 40 mul widx 8
   b = new uchar 8 0
@@ -985,6 +1078,23 @@ fn load_neuron_from_omc1 argidx ulong neur ulong is_new ulong to void
   z = fclose fd
 end
 
+fn verify_probes_bounds ver ulong pcnt ulong to bool
+  pstr = probe_stride ver
+  pcap = PROMPT_CAP_V1
+  xcap = PREFIX_CAP_V1
+  if eq ver 2
+    pcap = PROMPT_CAP_V2
+    xcap = PREFIX_CAP_V2
+  end
+  for i ulong pcnt bound 128
+    ro = add add HDR_SZ WIT_SZ mul i pstr
+    if or gt rd64_fbuf add ro 32 pcap gt rd64_fbuf add ro 40 xcap
+      ret false
+    end
+  end
+  ret true
+end
+
 fn verify_fbuf_omum sz ulong to bool
   if lt sz add HDR_SZ WIT_SZ
     ret false
@@ -992,7 +1102,9 @@ fn verify_fbuf_omum sz ulong to bool
   if ne rd64_fbuf 0 OMUM_MAGIC
     ret false
   end
-  if ne rd32_fbuf 8 1
+  ver = rd32_fbuf 8
+  pstr = probe_stride ver
+  if eq pstr 0
     ret false
   end
   flags = rd32_fbuf 12
@@ -1006,9 +1118,12 @@ fn verify_fbuf_omum sz ulong to bool
   if or gt pcnt 128 or gt ncnt 256 gt bcnt 16
     ret false
   end
-  sec_a = add add HDR_SZ WIT_SZ add mul pcnt PROBE_SZ mul ncnt NEUR_SZ
+  sec_a = add add HDR_SZ WIT_SZ add mul pcnt pstr mul ncnt NEUR_SZ
   exp_tot = add sec_a mul bcnt BIND_SZ
   if or ne tot sz ne tot exp_tot
+    ret false
+  end
+  if not verify_probes_bounds ver pcnt
     ret false
   end
   crc = crc32c_fbuf HDR_SZ sub sec_a HDR_SZ
@@ -1100,7 +1215,7 @@ fn cmd_bind_neuron to int
   wr32_fbuf 12 or rd32_fbuf 12 4
   pcnt = rd64_fbuf 176
   ncnt = rd64_fbuf 184
-  sec_a = add add HDR_SZ WIT_SZ add mul pcnt PROBE_SZ mul ncnt NEUR_SZ
+  sec_a = add add HDR_SZ WIT_SZ add mul pcnt probe_stride rd32_fbuf 8 mul ncnt NEUR_SZ
   finalize_omum_file new_tot sec_a
   write_fbuf_arg 3 new_tot
   ot t_ok_bnd
@@ -1221,7 +1336,7 @@ fn cmd_bind_words to int
   wr32_fbuf 12 or rd32_fbuf 12 4
   pcnt = rd64_fbuf 176
   ncnt = rd64_fbuf 184
-  sec_a = add add HDR_SZ WIT_SZ add mul pcnt PROBE_SZ mul ncnt NEUR_SZ
+  sec_a = add add HDR_SZ WIT_SZ add mul pcnt probe_stride rd32_fbuf 8 mul ncnt NEUR_SZ
   finalize_omum_file new_tot sec_a
   write_fbuf_arg 3 new_tot
   ot t_ok_bnd
@@ -1276,11 +1391,20 @@ fn cmd_inspect to int
   ou rd64_fbuf 344
   ot t_im10
   ou rd64_fbuf 368
+  ver = rd32_fbuf 8
+  ot t_im11
+  ou ver
+  ot t_im12
+  if eq ver 2
+    ou PREFIX_CAP_V2
+  else
+    ou PREFIX_CAP_V1
+  end
   oc 10
   pcnt = rd64_fbuf 176
   ncnt = rd64_fbuf 184
   bcnt = rd64_fbuf 192
-  sec_a = add add HDR_SZ WIT_SZ add mul pcnt PROBE_SZ mul ncnt NEUR_SZ
+  sec_a = add add HDR_SZ WIT_SZ add mul pcnt probe_stride ver mul ncnt NEUR_SZ
   for b ulong bcnt bound 16
     bo = add sec_a mul b BIND_SZ
     ot t_bline
@@ -1466,6 +1590,9 @@ fn main to int
   end
   if arg_eq 1 c_bld
     ret cmd_build
+  end
+  if arg_eq 1 c_bld2
+    ret cmd_build_v2
   end
   if arg_eq 1 c_bnd
     ret cmd_bind_neuron

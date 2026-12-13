@@ -1,6 +1,6 @@
 # OMPT01: Pure Seeded Omega Native Pattern Memory & Guardrail Capsule Specification
 
-**What this unlocks:** Scientific findings trapped in human prose documents get forgotten by compilers and repeated by later milestones. `OMPT01` compiles every verified cross-experiment discovery, negative control, pre-registered prediction, and machine-actionable compiler guardrail into two synchronized Pure Seeded Omega representations: a compact `< 2 KiB` little-endian binary capsule (`.ompt01`) protected by FIPS 180-4 SHA-256, and a self-verifying, zero-dependency Pure-OM-2 native data module (`om/patterns_data.om`) with O(1) word-indexed queries. Downstream Phase 1 through Phase 5 compilers, verifiers, and `astra-cortex-mcp` can query active guardrails (such as the `>= 1024 B` Phase 1 prefix horizon floor) directly in native machine code with zero text parsing and zero heap allocation.
+**What this unlocks:** Scientific findings trapped in human prose documents get forgotten by compilers and repeated by later milestones. `OMPT01` compiles every verified cross-experiment discovery, negative control, pre-registered prediction, and machine-actionable compiler guardrail into two synchronized Pure Seeded Omega representations: a compact `< 4 KiB` little-endian binary capsule (`.ompt01`) protected by FIPS 180-4 SHA-256, and a self-verifying, zero-dependency Pure-OM-2 native data module (`om/patterns_data.om`) with O(1) word-indexed queries. Downstream Phase 1 through Phase 5 compilers, verifiers, and `astra-cortex-mcp` can query active guardrails (such as the `>= 1024 B` Phase 1 prefix horizon floor, `gr14=15000` norm cap, `gr16=256` MoE Shared Expert protection, and `gr18=2` multi-phrasing rank floor) directly in native machine code with zero text parsing and zero heap allocation.
 
 ---
 
@@ -104,14 +104,24 @@ Exact FIPS 180-4 SHA-256 digest computed over all bytes `[0 .. payload_bytes)`. 
 |---:|---|---:|---|
 | 0 | `NONE` | `0` | Informational pattern only |
 | 1 | `GR_REQUIRE_3ARM_AND_SWAP_EXCLUSION` | `3` | Mandate 3-arm factorial + swapped `(b,a)` Arm 3c exclusion cues before claiming semantic invariance |
-| 2 | `GR_MIN_CONTRAST_ABLATE_NEURONS` | `68` | Minimum contrast-selected neurons to clear `>98%` redundancy wall; rebuild budget `1` silent neuron |
+| 2 | `GR_MIN_CONTRAST_ABLATE_NEURONS` | `68` | Minimum contrast-selected neurons to clear `>98%` redundancy wall; rebuild budget `1` silent neuron per single mechanism |
 | 3 | `GR_SCAN_SHARED_SPINE_PROBES` | `2` | Audit sibling families sharing output tokens for both collateral drops and zero-probe positive reinforcement |
 | 4 | `GR_MANDATE_OMIA01_ZERO_LEAK_ORTHOG` | `1` | Block `mode=0` naive composition; require `OMIA01` disjoint silent neurons + mutual ReLU cross-exclusion |
-| 5 | `GR_MIN_PREFIX_HORIZON_BYTES` | `1024` | Phase 1 multi-line sorting synthesis requires `>= 1024 B` probe prefix buffer (fail-closed on truncation) |
+| 5 | `GR_MIN_PREFIX_HORIZON_BYTES` | `1024` | Phase 1+ multi-line synthesis requires `>= 1024 B` probe prefix buffer (`OMUM01` v2, fail-closed on truncation) |
 | 6 | `GR_REQUIRE_PER_ARM_CONTRAST_GATE` | `1` | Reject any aggregate total score lacking per-arm near-neighbor contrast retention gates (`Arm3_xor` parity required) |
-| 7 | `GR_REQUIRE_DISTRIBUTIVITY_EQUIV_GATE` | `2` | Equalize AST complexity or include distributed forms in probes before certifying semantic identity |
+| 7 | `REQUIRE_SEALED_RETENTION_GATE` | `1` | Reject any `OMGN01` zero-regression promotion based only on open-dev retention; require independent sealed Panel A retention (`PAT-013`) |
 | 8 | `GR_BUDGET_DUAL_ABLATION_CLIFF` | `171` | Gate cumulative multi-mechanism ablations against superadditive margin-cliff collateral |
 | 9 | `GR_NO_SCALE_ONLY_MEANING_ASSUMPTION` | `553` | Reject claims that lower phrasing variance from scaling implies operator-independent meaning |
+| 10 | `GR_REQUIRE_DISTRIBUTIVITY_EQUIV_GATE` | `2` | Equalize AST complexity or include distributed forms in probes before certifying semantic identity (`PAT-007`) |
+| 11 | `GR_STAGE_LINEAR_NEURON_BUDGET` | `14` | Budget `~1` silent orthogonalized neuron per missing syntactic/semantic decision stage (`PAT-010`) |
+| 12 | `GR_GUARD_SEPARATOR_AND_ASSIGN_SPINES` | `82` | Include explicit `\n` separator and shared assignment (`s =`) exclusion cues in multi-stage composition (`PAT-011`) |
+| 13 | `GR_ISOLATE_INDEPENDENT_THREE_WALLS` | `3` | Separate Branch `1B` independent diagnostics across distinct-index, permutation witness, and attractor walls (`PAT-012`) |
+| 14 | `GR_CAP_ORTHOG_WIN_NORM` | `15000` | Flag/split orthogonalized stage neurons exceeding `15.0` L2 input norm (`15000` milli) to prevent off-manifold sealed retention drift (`PAT-014`) |
+| 15 | `GR_REQUIRE_GUIDED_CRYSTAL_GATE` | `15` | Audit both unguided (`raw_omega`) and guided (`guided_omega`) prompt regimes across all layers before interpreting cross-architecture residual geometry (`PAT-015`) |
+| 16 | `GR_MOE_PROTECT_SHARED_EXPERT` | `256` | Never cancel MoE Shared Expert (`E256`) inhibitory counterweight during routed-expert ablation; target upstream residual projection `(I - u u^T)_+` instead (`PAT-016`) |
+| 17 | `GR_REQUIRE_ROSETTA_CTRL_RATIO_X` | `21` | Mandate `>= 10` G2 random + `>= 10` G3 shuffled + corrupt controls per direction, `>= 10x` causal lift ratio (`21.9x..79.1x` observed sealed), `0.000` collateral, and `||w_in||_2 <= gr14` (`PAT-017`) |
+| 18 | `GR_REQUIRE_MULTIPHRASE_RANK_GE` | `2` | Require multi-phrasing subspace calibration (rank `>= 2` read-in) before claiming reverse small-model top-1 Rosetta transfer across unseen phrasings (`PAT-018`) |
+| 19 | `GR_REQUIRE_SWAP_VAR_MARGIN_GUARD` | `495` | Enforce explicit swapped `(b,a)` variable-order exclusion/margin checks (`swap_shift_milli` exceeds `phrase_shift_milli` across dense and MoE models, `PAT-019`) |
 
 ---
 
@@ -127,6 +137,7 @@ Exact FIPS 180-4 SHA-256 digest computed over all bytes `[0 .. payload_bytes)`. 
 | `ompt_word` | `fn ompt_word idx ulong to ulong` | O(1) word lookup across the full `OMPT01` image (`0` if out of range) |
 | `ompt_guardrail_code` | `fn ompt_guardrail_code pat_id ulong to ulong` | O(1) bounded lookup of `guardrail_code` for `pat_id` |
 | `ompt_guardrail_param` | `fn ompt_guardrail_param pat_id ulong to ulong` | O(1) bounded lookup of `guardrail_param` for `pat_id` (e.g., `ompt_guardrail_param 5 == 1024`) |
+| `ompt_param_for_guardrail` | `fn ompt_param_for_guardrail gr_code ulong to ulong` | O(1) bounded lookup of `guardrail_param` by `guardrail_code` (e.g., `gr5 == 1024`, `gr6 == 1`, `gr7 == 1`) |
 | `ompt_self_verify` | `fn ompt_self_verify to int` | Recomputes FIPS 180-4 SHA-256 over all embedded payload bytes and verifies magic, version, bounds, and trailing 32-byte digest (`0` = PASS, non-zero = fail-closed) |
 
 ---
@@ -136,9 +147,13 @@ Exact FIPS 180-4 SHA-256 digest computed over all bytes `[0 .. payload_bytes)`. 
 | Subcommand | Arguments | Exit Codes |
 |---|---|---|
 | `mine-0c` | `<meaning_dir> <atlas_tsv> <out_tsv> [step6_tsv]` | `0` OK; `65` malformed/truncated TSV; `70` I/O failure |
+| `mine-p1` | `<meaning_dir> <p1_atlas> <p1_stages> <p1_prims> <step6_tsv> <p1_sealed_tsv> <out_tsv>` | `0` OK (mines combined Wave 1 + Phase 1 `PAT-001..PAT-014`); `65` malformed input; `70` I/O failure |
+| `mine-p2` | `<meaning_dir> <p1_atlas> <p1_stages> <p1_prims> <step6_tsv> <p1_sealed_tsv> <qwen_mvo> <p2_rosetta> <qwen_experts> <p2_atlas> <p2_sealed_tsv> <out_tsv>` | `0` OK (mines combined Wave 1 + Phase 1 + Phase 2 `PAT-001..PAT-019`); `65` malformed input; `70` I/O failure |
 | `check-pred` | `<patterns_tsv> <observed_tsv>` | `0` all graded confirmed/partial; `1` at least one refuted; `65` malformed/truncated TSV |
-| `verify-controls` | (none) | `0` all 6 built-in negative controls pass; `1` control failure |
-| `pack-ompt` | `<meaning_dir> <atlas_tsv> <out.ompt01> [step6_tsv]` | `0` OK (prints byte size + SHA-256); `65` malformed input; `70` I/O failure |
+| `verify-controls` | (none) | `0` all 11 built-in negative controls pass; `1` control failure |
+| `pack-ompt` | `<meaning_dir> <atlas_tsv> <out.ompt01> [step6_tsv]` | `0` OK (Wave 1 capsule, prints byte size + SHA-256); `65` malformed input; `70` I/O failure |
+| `pack-ompt-p1` | `<meaning_dir> <p1_atlas> <p1_stages> <p1_prims> <step6_tsv> <p1_sealed_tsv> <out.ompt01>` | `0` OK (Wave 1 + Phase 1 `< 3 KiB` capsule, prints byte size + SHA-256); `65` malformed input; `70` I/O failure |
+| `pack-ompt-p2` | `<meaning_dir> <p1_atlas> <p1_stages> <p1_prims> <step6_tsv> <p1_sealed_tsv> <qwen_mvo> <p2_rosetta> <qwen_experts> <p2_atlas> <p2_sealed_tsv> <out.ompt01>` | `0` OK (Wave 1 + Phase 1 + Phase 2 `3,232 B < 4 KiB` capsule, prints byte size + SHA-256); `65` malformed input; `70` I/O failure |
 | `verify-ompt` | `<file.ompt01>` | `0` OK (prints O(1) decoded table + guardrails); `65` tamper/truncation/invalid header |
 | `export-om` | `<file.ompt01> <out.om>` | `0` OK (only after `verify-ompt` succeeds); `65` invalid input; `70` I/O failure |
 | `export-tsv` | `<file.ompt01> <out.tsv>` | `0` OK (emits synchronized 13-col `patterns.tsv` from verified `.ompt01`); `65` invalid input |
