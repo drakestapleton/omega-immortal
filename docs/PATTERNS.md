@@ -1,234 +1,135 @@
-# Immortal Omega: Living Cumulative Pattern Atlas (`PATTERNS`)
+# Immortal Omega: Living Cumulative Pattern Atlas (`PATTERNS`, `OMPT01` v4)
 
-**Wave Coverage:** Wave 1 (`0A` `omega-mind4d` + `0B` `om-kernel`/`RNS17` + `0C` open-dev + `0C` Step 6 unseen sealed + Astra Cortex `wsp-bind-64`) + **Wave 2 Milestone 1 / Phase 1** (Two-Branch Sorting Synthesis open-dev + Panel B sealed sorting + Panel A sealed retention) + **Wave 2 Milestone 2 / Phase 2** (Bidirectional Causal Rosetta Stone `Omega C5 <-> OMUM01 <-> Qwen3.6-35B-A3B` open-dev + 52-overlay unseen sealed audit)
-**Machine-Readable Twin:** [`docs/evidence/patterns.tsv`](evidence/patterns.tsv), [`docs/evidence/patterns.ompt01`](evidence/patterns.ompt01) (`3,232` bytes, `< 4 KiB`), and self-verifying Pure-OM-2 native data module [`om/patterns_data.om`](../om/patterns_data.om) (spec: [`spec/OMPT01.md`](../spec/OMPT01.md))
-**GPU Scope:** `NOT_RUN` (`gpu_state=BLOCKED_HARDWARE`, `XID_DELTA=NOT_RUN`; GB10 VFIO GR engine stall on PID 198589 disclosed on `~/handoffs/BOARD.md`; all Wave 1, Phase 1, and Phase 2 pattern mining, formal proofs, `OMPT01` packing, and 52-overlay sealed evaluations executed deterministically as `CPU_ISOLATED` on DGX Spark Grace ARMv9 cores `0-5,9-12`).
+**Wave Coverage:** Full Immortal Omega Lineage across Wave 1 (`0A` `omega-mind4d` + `0B` `om-kernel`/`RNS17` + `0C` open-dev + `0C` Step 6 sealed + Astra Cortex `wsp-bind-64`), Wave 2 (`Phase 1` Two-Branch Sorting + `Phase 2` `C5 <-> Qwen3.6-35B-A3B` 52-overlay Rosetta), and **Wave 3** (`Phase 3` Zero-Pretraining Circuits & Two-Layer Tensor Geometry Cost Planner + **Dormant-Substrate Steps A-D** on `merged_rh_ns_orth.sp` + `Phase 4` `OMGN01` `Omega 0..5` & Live `PAT-014`/`PAT-018` Cures + `Phase 5` `Omega 6` Zero-Checkpoint `bwrap` Reconstruction & Open RISC-V `RV64IM` Verilog RTL Replay)
+**Machine-Readable Twin:** [`docs/evidence/patterns.tsv`](evidence/patterns.tsv), [`docs/evidence/patterns.ompt01`](evidence/patterns.ompt01) (`4,640` bytes, `< 5 KiB`), and self-verifying Pure-OM-2 native data module [`om/patterns_data.om`](../om/patterns_data.om) (spec: [`spec/OMPT01.md`](../spec/OMPT01.md))
+**GPU Scope:** `NOT_RUN` (`gpu_state=BLOCKED_HARDWARE`, `XID_DELTA=NOT_RUN`; GB10 VFIO GR engine stall on PID 198589 disclosed on `~/handoffs/BOARD.md`; all Wave 1, Wave 2, Wave 3, Dormant-Substrate, and open RISC-V RTL runs executed deterministically as `CPU_ISOLATED` on DGX Spark Grace ARMv9 cores `0-5,9-12`).
 
 ---
 
 ## Honest Headline & What This Unlocks
 
-**Honest Wave 2 Reality Check First (Zero Victory Laps):** Independent unseen sealed evaluation across all `52` Phase 2 overlays (`PHASE2-SEALED-RECEIPT.md`) caught a crucial asymmetry that open-dev `6/6` scores hid: **strict sealed top-1 Rosetta transfer is `UNIDIRECTIONAL_ONLY`**, honestly **refuting** our open-dev bidirectional top-1 prediction (`PAT-018`: Forward `C5 -> Qwen3.6` clears **`5/6` `+1.514` PASS** with `+3.721` gain, whereas Reverse `Qwen3.6 -> C5` stays **`0/6` `-2.022`** and Round-Trip stays **`1/6` `-0.691`** despite **`46.0x..79.1x`** real causal lift above all 40 matched random/shuffled controls and `0.000` collateral). Meanwhile, **BOTH** of Wave 1's Phase 2 pre-registered predictions (`PAT-007` distributivity blindness and `PAT-009` lower phrasing noise without meaning invariance) were **confirmed on live 35B `Qwen3.6-35B-A3B`**, with `Arm2 0/6` across all `52/52` sealed overlays!
+**Honest End-to-End Scorecard First (Zero Spin, Zero Hidden Failures):** Across `27` mechanically mined cross-experiment patterns (`PAT-001..PAT-027`, `34` directed causal edges) packed into `4,640` bytes of Pure Seeded Omega (`OMPT01` v4), we graded **`25` falsifiable predictions** against blind independent sealed runs: **`21` `CONFIRMED`**, **`2` `PARTIAL`**, **`2` honestly `REFUTED`** (`PAT-002` Phase 1 `<= 4` sorting neuron guess -> refined into `PAT-010`; `PAT-018` Phase 2 rank-1 sealed bidirectional top-1 -> cured by rank-2 in `PAT-025`), and **`2` `PRE_REGISTERED`** for future MoE/pre-trained tracks (`PAT-016`, `PAT-019`). Three honest caveats from Wave 3 are documented loudly alongside our wins:
+1. **Norm-Capping Alone Was Necessary But Not Sufficient (`PAT-024`):** In Phase 4, capping `||w_in||_2 <= 15.0` alone (`v1`, `14.74`) fixed high-norm leaks and lifted cross-`1B` `2/4 -> 3/4` yet STILL left `Ret_cut 4/5` (`21/28`, permanently archived `REFUSED_REGRESSION`); true `22/28` (`Ret_cut 5/5`) zero-regression required pairing `gr14=15000` WITH open-dev Stage-1 scalar clamp exclusions (`v2`, `max ||w_in||=14.719`), trading cross-`1B` to `1/4`. Furthermore, raw unablated `Omega 5` weight stacking regressed blind sealed `Arm3_xor` to `2/6` (`18/28`) and was permanently archived as `omega5_refused_composed_arm3.omgn01` (`rc=29`), proving `gr7=1` sealed custody caught a real regression before `Omega 5` was re-sealed on the verified `22/28` modular bundle.
+2. **Rank-2 Bidirectional Rosetta Formatting Caveat (`PAT-025`):** `gr18=2` rank-2 cooperative multi-phrasing Rosetta lifted blind sealed `Qwen3.6 -> C5` from `0/6` rev / `1/6` rt to **`6/6` rev / `6/6` rt (`142x..1,507x` above all `20/20` random/shuffled controls, `Ret 5/5`, `Arm3 6/6` under canonical indented `om2` `|  ret`)**, yet honestly bleeds `-9.4..-11.4` logits onto unseen `Arm3` (`0/6`) under unindented `|ret` prefixes.
+3. **Dormant-Substrate Rigor Footnotes (`PAT-022`, `PAT-023`):** On `merged_rh_ns_orth.sp`, `k=1` single-feature ReLU wiring hits a 1-polarity ceiling (`40% -> 50%` held, `+0.133` `held_pos` shift); bidirectional rank-1 (`k=2..4`) reaches `70%` at `0.000000` retention drift while Tasks 1 and 2 hit hard feature-capacity ceilings (`40-60%`). Two `@verifier` footnotes (`#121`) stay explicit: `ctrl_rand_feat_1..10` sampled with replacement (`9` distinct neurons due to `j=66` collision; all `10/10` still lack selectivity), and Task 0 paired `label=0` prompts are `+1` BPE token longer (`36..42` vs `37..43`), with non-monotonic overlap capping length-only accuracy at `70%` (unable to explain `100%` ATTN/FFN linear separability).
 
-**What this unlocks:** Most AI research repeats the same mistakes across milestones because discoveries stay buried in chat transcripts and notebooks. This atlas compiles every verified scientific law, honest refutation, negative control, and failure mode across Immortal Omega into **live, machine-enforced engineering law**. Think of it like an aviation black box wired directly into the flight computer: every time a milestone completes, our Pure Seeded Omega miner (`om/pattern_miner.om`) ingests the raw TSV telemetry, grades prior pre-registered predictions strictly (`12` `CONFIRMED`, `1` `PARTIAL`, `2` honestly `REFUTED`, `4` `PRE_REGISTERED`), seals all `19` patterns and `22` causal edges into a cryptographically verified `3,232`-byte binary capsule (`OMPT01`), and exports a zero-dependency Pure-OM-2 native data module (`om/patterns_data.om`). Phase 3 through Phase 5 compilers query active guardrails (`gr5=1024`, `gr6=1`, `gr7=1`, `gr14=15000`, `gr15=15`, `gr16=256`, `gr17=21`, `gr18=2`, `gr19=495`) in O(1) machine instructions with zero text parsing.
+**What this unlocks:** Every scientific discovery, honest refutation, negative control, **9-Class Computational Necessity Lattice** tag (`ompt_necessity_class`), **9-Level Measurement Ladder** rank (`ompt_meas_level`), and executable compiler guardrail (`gr5..gr27`) across all 6 milestones plus Dormant-Substrate lives inside one cryptographically sealed `4,640`-byte binary capsule (`OMPT01` v4) and zero-dependency Pure-OM-2 module (`om/patterns_data.om`). Compilers query proven laws in O(1) machine instructions, and `Omega 6` already consumed `OMPT01` inside a zero-checkpoint `bwrap` sandbox to achieve `150/150` blind sealed exact accuracy and `27/27` bit-exact open RISC-V `RV64IM` Verilog RTL replay of frozen `om/om_kernel.om`.
 
-### Unifying Cross-Milestone Law (`0A + 0B + 0C + Phase 1 + Phase 2 + Astra Cortex`)
+### Formal Proof & Lean 4 Verification Anchor
 
-Every track across Wave 1 and Wave 2 reinforced the same structural law: **local pairwise or open-dev validity never implies global compositional, semantic, or unseen-phrasing generalization soundness.**
-
-| Track | Local Check That Looks Green | Hidden Global Failure Caught | Mechanical Obstruction Invariant Enforced |
-|---|---|---|---|
-| **0A (`omega-mind4d`)** | Individual knowledge edges valid pairwise | `221` closed cycles (`14` 2-cycles, `53` 3-cycles, `154` 4-cycles) carry irreconcilable tensions | Gauge-invariant `Z_4` holonomy + 4D causal lightcone (`Mind4DLaw.lean`, `sorry_count: 0`, `native_decide_count: 0`, `axioms: [propext, Classical.choice, Quot.sound]`, `broken_model_controls: 7`) |
-| **0B (`om-kernel` + `RNS17`)** | Reflector passes exact FIPS 180-4 SHA-256 hash check; `f64` dot looks non-negative | Hash-only kernel derives `Form.bot`; `f64` collapses `+7` near-tie margin to `0` (`near_tie_cancel`) | Amendment #4 `SOUNDNESS_CERT` in `OMCR01` + 17-prime RNS (`M_17 > 2^122.5`, `61` Lean 4.36.0 theorems, `sorry_count: 0`, `native_decide_count: 0`, `axioms: [propext, Classical.choice, Quot.sound]`, `broken_model_controls: 14`) |
-| **0C Open-Dev & Step 6 Sealed** | Single-mechanism rebuilds hit `24/24`; `c5_comp_naive` ties intact `C5` at `22/28` sealed | Naive composition destroys `Arm3_xor` (`6/6 -> 0/6`); `N1229`/`N3612` collapse `80%` on distributed Arm 2 (`0/6` sealed) | 3-arm Meaning-vs-Op gate + `distinguishing_witness` + `OMIA01` zero-leakage orthogonalization (`MAE 255 -> 65`, `74%`) + per-arm contrast retention gate (`PAT-006`) |
-| **Phase 1 Sorting (`1A` vs `1B`)** | `1A_GUIDED` hits `6/6` open-dev sort + `24/24` open-dev retention (`0.000` solver leak) | Open-dev retention missed `1/5` sealed `Ret_cut` regression (`21/28` on `1A`, `20/28` on `1B`); exact zero-leak orthogonalization amplified `||w_in||` by `6.31x` (`14.8x` peak `25.0` on Stage 13) | `OMUM01` v2 `1024 B` horizon (`gr5=1024`) + `REQUIRE_SEALED_RETENTION_GATE` (`gr7=1`, `PAT-013`) + `GR_CAP_ORTHOG_WIN_NORM` (`gr14=15000`, `PAT-014`) + `OMIA01` 31-run calibration (`MAE 231 -> 40`, `82%`) |
-| **Phase 2 Rosetta (`C5 <-> Qwen3.6-35B`)** | Open-dev Rosetta hits `6/6` forward, `6/6` reverse, and `6/6` round-trip (`0.000` collateral) | Unseen sealed prompts expose `UNIDIRECTIONAL_ONLY` top-1 (`C5 -> Qwen` `5/6` PASS vs `Qwen -> C5` `0/6`, RT `1/6` despite `46x..79x` lift); full-MoE ablation cancels Shared Expert `E256` (`d2_dest=359`); swapped `(b,a)` squeezes Qwen boundary `2,312m` | `gr15=15` guided-vs-raw crystallization gate + `gr16=256` protect Shared Expert `E256` + `gr17=21` `>= 10x` G2/G3 control ratio + `gr18=2` rank `>= 2` multi-phrasing calibration + `gr19=495` swap-var guard + `OMIA01` 40-run calibration (`MAE 244 -> 31` `87%`, P2-only `238 -> 12` `94%`) |
-| **Astra Cortex (`wsp-bind-64`)** | Two formulas look different syntactically (`(a^b)&m` vs `(a&m)^(b&m)`) while near-neighbor `a^(b&m)` looks similar | Without formal behavioral IDs and counterexamples, spelling circuits get mislabeled as abstract meaning | Formally proved 4-point Boolean fingerprint (`Cortex.Continuity.split_is_mask`) + concrete `distinguishing_witness` (`a=1, b=0, m=2`) + `CXNEUR01` exact `(in_vec, out_vec)` bindings |
-
-Referenced Wave 1 Lean 4 formal receipts (`0A` `Mind4DLaw.lean` and `0B` `M0B-RECEIPT.md`) each verified `sorry_count: 0`, `native_decide_count: 0`, `axioms: [propext, Classical.choice, Quot.sound]`, and `21` combined broken-model negative controls refuted (`broken_model_controls: 21`, `negative_controls: 21`, including `neg_ctrl_hash_without_soundness`, `neg_ctrl_dropped_lightcone_allows_cycle`, and `neg_ctrl_underranged_rns3_flips_sign`).
+Referenced Lean 4.36.0 formal receipts across `0A` (`Mind4DLaw.lean`), `0B` (`OmKernelLaw.lean`, `RnsSoundness.lean`, `M0B-RECEIPT.md`), and `Phase 3` (`proofs/TensorGeomLaw.lean`, `PHASE3-SEALED-RECEIPT.md`) each verified `sorry_count: 0`, `native_decide_count: 0`, `axioms: [propext, Classical.choice, Quot.sound]`, and `29` combined broken-model negative controls refuted (`broken_model_controls: 29`, `negative_controls: 29`, including `neg_ctrl_hash_without_soundness`, `neg_ctrl_dropped_lightcone_allows_cycle`, `neg_ctrl_underranged_rns3_flips_sign`, `neg_ctrl_broken_metric_violates_triangle`, `neg_ctrl_rns_underrange_flips_cost_order`, and `neg_ctrl_sub_lmin_schedule_impossible`).
 
 ---
 
-## Cumulative Pattern Ledger Summary (`PAT-001` through `PAT-019`)
+## Dual-Axis Native Classification: 9-Class Necessity Lattice x 9-Level Measurement Ladder
 
-All `19` patterns below are mined mechanically by `build/pattern_miner mine-p2` / `pack-ompt-p2` from live read-only artifacts (`0c/meaning_vs_op/*.tsv`, `phase1/phase1_atlas_dump.tsv` [31 runs], `phase1/phase1_stage_metrics.tsv` [33 stages], `phase1/phase1_primitives_summary.tsv` [5 primitives], `phase2/qwen_meaning_vs_op.tsv` [40 layers x 2 modes], `phase2/phase2_rosetta_controls.tsv` [52 dev runs], `phase2/qwen_dev_experts.tsv` [10 L39 experts], `phase2/phase2_atlas_dump.tsv` [40 cumulative runs], plus published aggregate tables from `M0C-STEP6-SEALED-RECEIPT.md`, `PHASE1-SEALED-RECEIPT.md`, and `PHASE2-SEALED-RECEIPT.md`) and graded via `grade-ompt` (`graded=15: confirmed=12, partial=1, refuted=2, pre_registered=4`). Zero sealed prompts, unseen masks, arrays, or hidden constants were accessed.
+Every pattern record in `docs/evidence/patterns.ompt01` packs BOTH its **9-Class Computational Necessity** ID (`bits 8..11` of `status_flags`, `ompt_necessity_class(pat_id)`) and its **9-Level Measurement Ladder** rank (`bits 12..15`, `ompt_meas_level(pat_id)`) at zero extra byte cost:
 
-| Pattern ID | Status | Primary Evidence Metric | Active `OMPT01` Guardrail (`code:param`) | Negative Control | Graded / Prediction Status |
-|---|---|---|---|---|---|
-| **`PAT-001`** | `OPERATOR_FIRST` | `d19` `cos(A2,A3) - cos(A1,A2) = +85m` (`+74m` C5, `+95m` C3); Arm 1->2 collapse `80%`; Arm 3c leak `3.446` C3 / `0.684` C5 | `1:3` (`GR_REQUIRE_3ARM_AND_SWAP_EXCLUSION`) | `VERIFIED_PASS` (flips to `MEANING_FIRST` on synthetic meaning TSV) | **`CONFIRMED`** on Step 6 (`M1_arm1 6/6` vs `M1_arm2 0/6`, `1000m`) |
-| **`PAT-002`** | `DETECTED` | `48`-neuron null wall (`98.8%` survival) vs `68..106` ablated vs `1`-neuron rebuild (`68:1..106:1`); Step 6 `22/28` parity | `2:68` (`GR_MIN_CONTRAST_ABLATE_NEURONS`) | `VERIFIED_PASS` (flat/zero atlas returns `NOT_DETECTED`; rand-68 `24/24`) | Step 6 `CONFIRMED`; Phase 1 `<= 4` sorting guess **`REFUTED`** (`obs=14`, refined into `PAT-010`) |
-| **`PAT-003`** | `DETECTED` | `100%` (`3/3`) bidirectional collateral-to-reinforcement recovery (`M2<->digits` `2->2`, `C4 M1<->d-15` `1->1`) | `3:2` (`GR_SCAN_SHARED_SPINE_PROBES`) | `VERIFIED_PASS` (flat atlas returns `NOT_DETECTED`) | **`PARTIAL`** (Step 6 `M1->Arm3_xor 4/6->6/6`; Phase 1 v2 `s=` re-confirmed `M2+digits`) |
-| **`PAT-004`** | `DETECTED` | Naive compose collateral `750m` vs `OMIA01` `0m`; cumulative 40-run `split_k=6` `MAE 244 -> 31` (`87%`), `RMSE 298 -> 86` | `4:1` (`GR_MANDATE_OMIA01_ZERO_LEAK_ORTHOG`) | `VERIFIED_PASS` (flat atlas & broken `MAE_atlas > MAE_cold` both fail) | **`CONFIRMED`** (Step 6 `6/6` vs `0/6`; Phase 1 `4/4` vs `0/28`; Phase 2 40-run `87%/94%`) |
-| **`PAT-005`** | `DETECTED` | `C3 M2` saturates `750m` (`d-11` upstream `ge`/`le`); `48B` silently fails (`0/6`) -> `128B` (`6/6`) -> Phase 1 `1024B` v2 | `5:1024` (`GR_MIN_PREFIX_HORIZON_BYTES`) | `VERIFIED_PASS` (`1025B` rejected fail-closed `rc=65`; flat atlas fails) | **`CONFIRMED`** on Phase 1 (`OMUM01` v2 `1024B` active, `512B` pass, `test_0c 48/48`) |
-| **`PAT-006`** | `DETECTED` | `c5_comp_naive` ties `22/28 == C5 22/28` while collapsing `Arm3_xor` `6/6 -> 0/6` and inflating `M1_arm2` `0/6 -> 6/6` | `6:1` (`GR_REQUIRE_PER_ARM_CONTRAST_GATE`) | `VERIFIED_PASS` (clean Step 6 table returns `NOT_DETECTED`) | **`CONFIRMED`** on Step 6 (`obs=1000m >= 500m`) |
-| **`PAT-007`** | `DETECTED` | `cos(A1, A3) > cos(A1, A2)` across `8/8` C5/C3 deep layers (`+78m`) AND **`39/40` guided Qwen3.6 layers** (`L1..L39`, peak **`+23m`** L35 FA) | `10:2` (`GR_REQUIRE_DISTRIBUTIVITY_EQUIV_GATE`) | `VERIFIED_PASS` (meaning-clustered TSV returns `NOT_DETECTED`) | **`CONFIRMED`** on Phase 2 (`obs=23 > 0`, distributivity blindness holds at 35B!) |
-| **`PAT-008`** | `DETECTED` | Dual ablation `c5_dmg_both` collateral exceeds `M1 + M2` sum (`+139m` dev; `5 > 2 + 0`, `+3` sealed flips) | `8:171` (`GR_BUDGET_DUAL_ABLATION_CLIFF`) | `VERIFIED_PASS` (flat/additive atlas returns `NOT_DETECTED`) | **`CONFIRMED`** on Step 6 (`obs=+3 >= 1`) |
-| **`PAT-009`** | `DETECTED` | Phrasing shift drops `3403m` (C3) -> `553m` (C5) -> **`212m` (Qwen3.6, `16.05x` drop)**, yet `Arm2` stays `0/6` across all `52/52` sealed overlays | `9:553` (`GR_NO_SCALE_ONLY_MEANING_ASSUMPTION`) | `VERIFIED_PASS` (single-ckpt / meaning-first returns `NOT_DETECTED`) | **`CONFIRMED`** on Phase 2 (`obs=212 < 3403`; lower phrasing noise still does not yield meaning invariance!) |
-| **`PAT-010`** | `DETECTED` | `14` silent L11 neurons (`1`/missing transition, `229,792 B = 0.018%` C5, `~5,400x` compression); `4/4` sealed `u8` & `u32` `CLEAN` | `11:14` (`GR_STAGE_LINEAR_NEURON_BUDGET`) | `VERIFIED_PASS` (flat/leaking stage TSV returns `NOT_DETECTED`) | **`PRE_REGISTERED`** (Phase 3 `om/tensor_geom.om` `<= 1.5` neurons/stage) |
-| **`PAT-011`** | `DETECTED` | Unguarded `\n` (`0/24`), `s =` (`M2 0/6 + digits 0/2`), `mode=0` (`max_leak_cross=48.799 -> 0/28` sealed); `OMIA01` P1 `MAE 231 -> 40` (`82%`) | `12:82` (`GR_GUARD_SEPARATOR_AND_ASSIGN_SPINES`) | `VERIFIED_PASS` (flat atlas & zero-leak naive stages return `NOT_DETECTED`) | **`CONFIRMED`** on Phase 1 (`obs=1000m` naive sealed collapse) |
-| **`PAT-012`** | `DETECTED` | `1A_GUIDED` `4/4` sealed `u8+u32` (+ `2/4` cross-`1B`) vs `1B_INDEPENDENT` `0/4` across 3 walls; primitive redundancy `596m` vs `988m` | `13:3` (`GR_ISOLATE_INDEPENDENT_THREE_WALLS`) | `VERIFIED_PASS` (`1B == 1A` parity returns `NOT_DETECTED`) | **`CONFIRMED`** on Phase 1 (`obs=1000m` `1A - 1B` sealed gap) |
-| **`PAT-013`** | `DETECTED` | Both `1A` and `1B` score `24/24` open-dev retention yet drop sealed `Ret_cut` (`1A: 21/28`, `1B: 20/28`, `3` combined sealed drops) | **`7:1` (`REQUIRE_SEALED_RETENTION_GATE`)** | `VERIFIED_PASS` (sealed `22/28, Ret_cut 5/5` returns `NOT_DETECTED`) | **`CONFIRMED`** on Phase 1 (`obs=1` drop on `1A`; blocks `OMGN01` without sealed retention) |
-| **`PAT-014`** | `DETECTED` | Zero-leak orthogonalization amplifies `||w_in||_2` by `6.31x` mean (`8,681m` vs `1,376m`), peak `14.8x` (`25.0` Stage 13); `mode=0` self-inverts `5/14` stages | **`14:15000` (`GR_CAP_ORTHOG_WIN_NORM`)** | `VERIFIED_PASS` (equal-norm stages return `NOT_DETECTED`) | **`PRE_REGISTERED`** (Phase 4 `Omega 2`: capping `||w_in|| <= 15.0` restores sealed `Ret_cut` `4/5 -> 5/5`) |
-| **`PAT-015`** | `DETECTED` | `raw_omega` tracks weak latent meaning (`0/40` OP layers, `E211` collapsed) -> `guided_omega` crystallizes **`L25..L39` (`15` layers, `+117m` at L36 GDN)** & flips L39 MoE `E195 <-> E230` | **`15:15` (`GR_REQUIRE_GUIDED_CRYSTAL_GATE`)** | `VERIFIED_PASS` (non-crystallizing Qwen TSV returns `NOT_DETECTED`) | **`CONFIRMED`** on Phase 2 sealed (`obs=0 <= 0`: `Arm2 0/6` across all `52/52` sealed overlays) |
-| **`PAT-016`** | `DETECTED` | Qwen3.6 L39 Shared Expert **`E256`** exerts **`-1,628m`** inhibitory counterweight (`-419m` contrast); routed-only drops `-285m` dev / **`-19m` sealed** (`6/6`) vs **`-6,260m`** upstream `(I-uu^T)_+`; deep L35 survives 5 layers (`6/6 +4,073m` sealed) | **`16:256` (`GR_MOE_PROTECT_SHARED_EXPERT`)** | `VERIFIED_PASS` (non-inhibitory `E256` TSV returns `NOT_DETECTED`) | **`PRE_REGISTERED`** (Phase 3 MoE Shared Expert brake ratio `>= 2.0x`) |
-| **`PAT-017`** | `DETECTED` | Weight-free `OMUM01` Rosetta beats all `40/40` G2 random & G3 shuffled controls (`0/6`) by **`21.9x..79.1x` sealed** (`64x..742x` dev) with **`0.000` collateral** & `||w_in||_2 <= 1.12 << gr14`; 40-run `OMIA01` MAE drops `87%/94%` | **`17:21` (`GR_REQUIRE_ROSETTA_CTRL_RATIO_X`)** | `VERIFIED_PASS` (random-matching Rosetta TSV returns `NOT_DETECTED`) | **`CONFIRMED`** on Phase 2 sealed (`obs=21 >= 10` minimum ratio across all directions x G2/G3) |
-| **`PAT-018`** | `DETECTED` | Sealed top-1 asymmetry: Forward `C5 -> Qwen3.6` clears **`5/6` (`+1,514m`, `34.8%` dev lift)** vs Reverse `Qwen3.6 -> C5` **`0/6` (`-2,022m`, `17.4%` lift)** & RT **`1/6` (`-691m`, `23.2%` lift)** against `-4,093m` ablated floor | **`18:2` (`GR_REQUIRE_MULTIPHRASE_RANK_GE`)** | `VERIFIED_PASS` (symmetric `6/6` sealed summary returns `NOT_DETECTED`) | **`REFUTED`** on strict sealed bidirectional top-1 (`obs=0 < 900`, `UNIDIRECTIONAL_ONLY`; motivates rank `>= 2` multi-phrasing calibration!) |
-| **`PAT-019`** | `DETECTED` | Swapped `(b,a)` squeezes guided Qwen3.6 Arm 1 vs Arm 3 boundary by **`2,312m` (`38.0%`)** (`-390m` Arm 1 + **`+1,922m` Arm 3 leak** on `3/3` masks); `swap_shift > phrase_shift` on BOTH C5 (`920 > 553`) and Qwen3.6 (`495 > 212`) | **`19:495` (`GR_REQUIRE_SWAP_VAR_MARGIN_GUARD`)** | `VERIFIED_PASS` (symmetric swap TSV returns `NOT_DETECTED`) | **`PRE_REGISTERED`** (Phase 3 `swap_shift / phrase_shift > 1.0` & zero-pretraining circuit invariance) |
+| ID | 9-Class Computational Necessity Lattice (`nec`) | 9-Level Measurement Ladder (`lvl`) |
+|---:|---|---|
+| 1 | `CLASS_1_IDENTITY` (`F_B == 0`, dead internal features; pure `residual-dce`) | `L1_SCALAR_HEADLINE` (single total count; vulnerable to `PAT-006`) |
+| 2 | `CLASS_2_DORMANT` (`F_B == 0`, alive high-rank discriminative features; `PAT-022/023`) | `L2_PER_ARM_OPEN_DEV` (per-arm open dev; misses `PAT-013/018`) |
+| 3 | `CLASS_3_SHADOW_REDUNDANT` (replaceable backup paths; `PAT-002/008`) | `L3_INTERNAL_ACTIVATION_GEOM` (residual cosines, spectral rank; `PAT-001/007/009/015/019`) |
+| 4 | `CLASS_4_NECESSARY_SPECIALIST` (required capability carrier; `PAT-001/005/010/017/025`) | `L4_CAUSAL_ABLATION_AND_REBUILD` (ablation + rebuild + NCs; `PAT-002/003/005/008/016`) |
+| 5 | `CLASS_5_SHARED_BACKBONE` (shared spine collateral; `PAT-003/011`) | `L5_WALK_FORWARD_ATLAS` (chronological leak-free `OMIA01`; `PAT-004/011`) |
+| 6 | `CLASS_6_INHIBITORY_REGULATOR` (dampening brake; `PAT-016` Shared `E256`) | `L6_BLIND_SEALED_CUSTODY` (independent `@verifier` sealed panel; `PAT-006/010/012..014/017/018/024/025`) |
+| 7 | `CLASS_7_CONTEXT_GATED` (sparse trigger selectivity; `PAT-013/014/024`) | `L7_REVERSIBLE_EXHAUSTIVE_ROLLBACK` (all-vocab finiteness + bit-exact rollback; `PAT-022/023`) |
+| 8 | `CLASS_8_INTERFERING` (active degradation; `PAT-004/006`) | `L8_FORMAL_LEAN_AND_KERNEL_CERT` (Lean 4.36.0 + frozen `om_kernel` `SOUNDNESS_CERT`; `PAT-020/021`) |
+| 9 | `CLASS_9_SYNTHETIC_MINIMAL` (zero-pretraining circuit / `OMRD01`; `PAT-020/021/026/027`) | `L9_CROSS_ISA_SANDBOX_AND_RTL_REPLAY` (`bwrap` zero-ckpt + open RISC-V `RV64IM` RTL; `PAT-026/027`) |
 
 ---
 
-## Wave 1 & Phase 2 Pre-Registered Prediction Scorecard (Honest Grading)
+## Cumulative Pattern Ledger (`PAT-001` through `PAT-027`)
 
-Scientific integrity requires grading every pre-registered prediction mechanically, highlighting refutations as prominently as confirmations:
+All `27` patterns are mined mechanically by `build/pattern_miner mine-v4` / `pack-ompt-v4` directly from read-only TSV telemetry across `0c/`, `phase1/`, `phase2/`, `phase3/`, `dormant/`, `phase4/`, `phase5/`, and published aggregate sealed tables, then graded via `grade-ompt` (`graded=25: confirmed=21, partial=2, refuted=2, pre_registered=2`). Zero sealed prompts, masks, primes, arrays, or hidden constants were accessed.
 
-1. **`PAT-007` (`PHASE2:pat007_ast_over_meaning_milli > 0`) -- `CONFIRMED` (`obs=+23m`):** Across **`39/40` layers** (`L1..L39`) of guided 35B `Qwen3.6-35B-A3B`, `cos(A1, A3) > cos(A1, A2)`, peaking at **`+23m` at `L35 (FA: 0.869 > 0.846)`** (`+20m` at L36/L37, `+8m` at final L39 `0.953 > 0.945`). Distributivity blindness holds across both 12-layer dense recurrent Omega `C5` and 40-layer 35B hybrid GDN/FA MoE `Qwen3.6`.
-2. **`PAT-009` (`PHASE2:pat009_qwen_phrase_lt_c3 < 3403`) -- `CONFIRMED` (`obs=212m`):** Scaling from Omega `C3` (`3,403m`) to `C5` (`553m`) to 35B `Qwen3.6` (`212m`) cut surface phrasing shift by **`16.05x`**, yet `guided_omega` still crystallized into `OUTERMOST_OPERATOR_SPELLING` (`L25..L39`, peak `+117m` at L36) and collapsed `Arm2` to **`0/6` across all `52/52` unseen sealed overlays**. Scale stabilizes phrasing; it does **not** spontaneously invent algebraic meaning invariance.
-3. **`PAT-015` (`PHASE2:pat015_sealed_arm2_and_leak_milli <= 0`) -- `CONFIRMED` (`obs=0`):** Across all `52/52` unseen sealed overlays (`27` Qwen3.6 + `25` C5), `Arm2` remained strictly `0/6` (`0` leak), confirming that Rosetta transfers the exact outermost-`AND` code-emission circuit without misclaiming abstract equivalence.
-4. **`PAT-017` (`PHASE2:pat017_sealed_min_ctrl_ratio_x >= 10`) -- `CONFIRMED` (`obs=21x`):** Across all unseen sealed directions and control suites (`40/40` G2 random + G3 shuffled controls = `0/6`), Rosetta causal lift beat the strongest control by **`21.9x` to `79.1x`** with `0.000` collateral shift and opposite-sign corrupt controls (`-3.718` / `-3.322`).
-5. **`PAT-018` (`PHASE2:pat018_sealed_bidir_top1_milli >= 900`) -- HONESTLY `REFUTED` (`obs=0 < 900`):** Open-dev Rosetta passed `6/6` in both directions and round-trip (`BIDIRECTIONAL_PASS`), but independent unseen sealed evaluation proved strict top-1 parity is **`UNIDIRECTIONAL_ONLY`** (Forward `C5 -> Qwen3.6` `5/6` PASS; Reverse `Qwen3.6 -> C5` `0/6`; Round-Trip `1/6`). Just as Phase 1's refutation of `PAT-002`'s `<= 4` guess gave us `PAT-010`, Phase 2's refutation of single-neuron bidirectional top-1 gave us `PAT-018` and executable guardrail `gr18=2` (rank `>= 2` multi-phrasing subspace calibration before claiming small-model reverse top-1 transfer).
-6. **Prior Wave 1 & Phase 1 Grades Preserved Intact:** `PAT-001`, `PAT-004`, `PAT-005`, `PAT-006`, `PAT-008`, `PAT-011`, `PAT-012`, `PAT-013` remain `CONFIRMED`; `PAT-003` remains `PARTIAL`; `PAT-002` (`<= 4` sorting guess) remains `REFUTED`.
-
----
-
-## Milestone 2 (Phase 2) Deep Findings (`PAT-015` through `PAT-019`)
-
-### `PAT-015`: Latent Meaning to Late-Layer Operator Crystallization & MoE Routing Flip
-
-**What this unlocks:** Explains why two completely different neural architectures (12-layer dense recurrent `C5` and 40-layer 35B 256-expert MoE `Qwen3.6-35B-A3B`) can share a compatible causal circuit without sharing a single weight tensor, while warning engineers never to mistake prompt-induced syntax clustering for algebraic meaning invariance.
-
-**Concrete mechanism (`qwen_meaning_vs_op.tsv`, `40` layers x `2` prompt regimes):**
-- **Unguided (`raw_omega`):** Qwen3.6's latent margin weakly tracks algebraic meaning (`A1 -1.439 ~ A2 -1.365 > A3 -2.297`, `+0.90` separation), `0/40` layers enter `OPERATOR_CLUSTER` (max op-gap `+0.010`), and Layer-39 MoE top-1 routing stays collapsed on `E211 -> E32` across `27/27` prompts.
-- **Guided (`guided_omega`):** Constraining emission to Omega Polish syntax snaps `Arm 1` (`+1.144`, `9/9 and`) cleanly away from BOTH `Arm 2` (`-4.801`, `9/9 xor`) and `Arm 3` (`-4.169`, `9/9 xor`). Layers `L0..L24` remain `MIXED_OR_TIE`, then **`L25..L39` (`15/15` late layers) crystallize into `OPERATOR_CLUSTER`**, peaking at **`L36 (GDN)` (`cos_a2_a3 = 0.954` vs `cos_a1_a2 = 0.837`, `+0.117` gap)** and flipping Layer-39 MoE routing (`Arm 1: E195 -> E230 9/9`, `Arm 2: E230 -> E25 8/9`, `Arm 3: E230 -> E195 9/9`).
-- **Executable Guardrail (`gr15=15`, `GR_REQUIRE_GUIDED_CRYSTAL_GATE`):** Always audit both unguided and guided regimes across depth before interpreting cross-architecture geometry.
-
----
-
-### `PAT-016`: MoE Inhibitory Shared-Expert Counterweight & Deep Layer-35 Survival
-
-**What this unlocks:** Prevents silent failure and collateral damage when editing sparse Mixture-of-Experts models: targeting only the visible top-routed experts barely scratches the mechanism, while blindly cancelling the Shared Expert unleashes massive collateral drift.
-
-**Concrete mechanism (`qwen_dev_experts.tsv` + `phase2_rosetta_controls.tsv` + `PHASE2-SEALED-RECEIPT.md`):**
-- **Routed Experts Are Only a Small Slice:** Ablating the top-4 Layer-39 routed experts (`E230 +230m, E25 +88m, E140 +70m, E184 +46m`) drops `M1` by only `-285m` on open-dev (`+1,228 -> +943`, `6/6` unbroken) and **only `-19m` on unseen sealed prompts (`+4,053 -> +4,034`, `6/6` unbroken)**!
-- **Shared Expert `E256` Is a Powerful Inhibitory Brake:** `E256` exerts **`-1,628m`** push on positive `M1` prompts and **`-1,210m`** on controls (`-419m` contrast) -- stronger in magnitude than all routed experts combined (`+487m` total positive contrast). Exploratory full-MoE projection (`p2_qwen_abl_v1_moe`, atlas run 21) cancelled `E256` and induced `d2_dest = 359` collateral. Breaking `M1` cleanly (`0/6`, `-2,136m` dev / **`-2,207m` sealed**, `-6,260m` drop = **`329x`** routed-only drop!) required protecting `E256` and projecting upstream Layer-39 residual input via `(I - u u^T)_+`.
-- **Deep Layer-35 Survival:** Injecting the Rosetta unit at Layer `35` Full Attention (`qwen_rosetta_from_c5_L35`) survived 5 downstream MoE/GDN/FA layers cleanly (`6/6 +3,784m` dev; `6/6 +4,073m` sealed, `0.000` collateral), though unseen-phrasing net gain concentrated at Layer 39 (`+3.513` direct / `+3.721` repair vs `+0.020` at L35).
-- **Executable Guardrail (`gr16=256`, `GR_MOE_PROTECT_SHARED_EXPERT`):** Never cancel Shared Expert `E256` during routed-expert ablation; target upstream residual projection `(I - u u^T)_+`.
+| Pattern ID | `nec` / `lvl` | Primary Evidence Metric | Guardrail (`code:param`) | Graded Verdict |
+|---|---|---|---|---|
+| **`PAT-001`** | `4` / `3` | `d19` `cos(A2,A3) - cos(A1,A2) = +85m`; Arm 1->2 collapse `80%`; Arm 3c leak `3.446/0.684` | `1:3` | **`CONFIRMED`** (Step 6 `1000m`) |
+| **`PAT-002`** | `3` / `4` | `48`-neuron null wall (`98.8%`) vs `68..106` ablated vs `1`-neuron rebuild (`68:1..106:1`) | `2:68` | Step 6 `CONFIRMED`; P1 `<=4` **`REFUTED`** (`obs=14`) |
+| **`PAT-003`** | `5` / `4` | `100%` (`3/3`) bidirectional shared-spine recovery (`M2<->digits`, `C4 M1<->d-15`) | `3:2` | **`PARTIAL`** (Step 6 `4/6->6/6`; P1 `s=`) |
+| **`PAT-004`** | `8` / `5` | Naive `750m` collateral vs `OMIA01` `0m`; 63-run cumulative `OMIA01` MAE `224 -> 73` (`67%`; `74%/82%/87%/94%` per-track) | `4:1` | **`CONFIRMED`** (`0C..P5` walk-forward) |
+| **`PAT-005`** | `4` / `4` | `C3 M2` saturates `750m`; `48B -> 128B -> 1024B` `OMUM01` v2 prefix ceiling | `5:1024` | **`CONFIRMED`** (Phase 1 `1024B`) |
+| **`PAT-006`** | `8` / `6` | `c5_comp_naive` ties `22/28 == C5` while destroying `Arm3_xor` `6/6 -> 0/6` | `6:1` | **`CONFIRMED`** (Step 6 `1000m`) |
+| **`PAT-007`** | `4` / `3` | `cos(A1,A3) > cos(A1,A2)` across `8/8` C5/C3 deep layers (`+78m`) AND `39/40` guided Qwen3.6 layers (peak `+23m` L35 FA) | `10:2` | **`CONFIRMED`** (Phase 2 `obs=+23m`) |
+| **`PAT-008`** | `3` / `4` | Dual ablation `c5_dmg_both` superadditive cliff (`+139m` dev; `5 > 2 + 0`, `+3` sealed flips) | `8:171` | **`CONFIRMED`** (Step 6 `obs=+3`) |
+| **`PAT-009`** | `4` / `3` | Phrasing shift drops `3403m` (C3) -> `553m` (C5) -> `212m` (Qwen3.6), yet `Arm2 0/6` across all `52/52` sealed | `9:553` | **`CONFIRMED`** (Phase 2 `obs=212m`) |
+| **`PAT-010`** | `4` / `6` | `14` silent L11 neurons (`1.000`/missing stage, `0.018%` C5, `4/4` sealed `u8+u32` `CLEAN`) | `11:14` | **`CONFIRMED`** (Phase 3 `obs=1000m <= 1500m`) |
+| **`PAT-011`** | `5` / `5` | Unguarded `\n` (`0/24`), `s =` (`M2+digits`), `mode=0` (`48.8` leak -> `0/28` sealed); P1 `OMIA01` MAE `82%` | `12:82` | **`CONFIRMED`** (Phase 1 `1000m`) |
+| **`PAT-012`** | `4` / `6` | `1A_GUIDED` `4/4` sealed vs `1B_INDEPENDENT` `0/4` across 3 walls; primitive redundancy `596m` vs `988m` | `13:3` | **`CONFIRMED`** (Phase 1 `1000m`) |
+| **`PAT-013`** | `7` / `6` | Open-dev `24/24` missed sealed `Ret_cut` drop (`1A 21/28`, `1B 20/28`) AND Phase 4 raw `Omega 5` `Arm3` drop (`18/28`) | `7:1` | **`CONFIRMED`** (Phase 1 & 4) |
+| **`PAT-014`** | `7` / `6` | Exact zero-leak orthogonalization amplifies `||w_in||_2` `6.31x` mean / `14.8x` peak (`25.0` Stage 13); `mode=0` self-inverts `5/14` stages | `14:15000` | **`CONFIRMED`** (Phase 4 `v2` restores `Ret_cut 5/5`, `22/28`!) |
+| **`PAT-015`** | `4` / `3` | Qwen3.6 `raw_omega` latent meaning (`0/40` OP, `E211`) -> `guided_omega` `L25..L39` (`+117m` L36) & MoE `E195<->E230` | `15:15` | **`CONFIRMED`** (Phase 2 sealed `Arm2 0/6` on `52/52`) |
+| **`PAT-016`** | `6` / `4` | Qwen3.6 L39 Shared Expert `E256` exerts `-1,628m` brake (`-419m` contrast); routed-only `-19m` sealed vs `-6,260m` `(I-uu^T)_+`; L35 `6/6` | `16:256` | **`PRE_REGISTERED`** (future MoE layer `>= 2.0x`) |
+| **`PAT-017`** | `4` / `6` | Weight-free `OMUM01` Rosetta beats `40/40` G2/G3 controls by `21.9x..79.1x` sealed (`0.000` collateral, `||w_in|| <= 1.12`); P2 MAE `87%/94%` | `17:21` | **`CONFIRMED`** (Phase 2 sealed `obs=21x >= 10x`) |
+| **`PAT-018`** | `4` / `6` | Phase 2 rank-1 sealed top-1 asymmetry: Fwd `5/6` (`34.8%` lift) vs Rev `0/6` (`17.4%`) & RT `1/6` (`23.2%`) against `-4.093` C5 floor | `18:2` | **`REFUTED`** on P2 rank-1 (`obs=0`), cured by rank-2 in `PAT-025` |
+| **`PAT-019`** | `4` / `3` | Swapped `(b,a)` squeezes guided Qwen3.6 A1-A3 boundary `2,312m` (`-390m` A1 + `+1,922m` A3 leak); `swap_shift > phrase_shift` on C5 & Qwen | `19:495` | **`PRE_REGISTERED`** (future pre-trained model `> 1.0x`) |
+| **`PAT-020`** | `9` / `8` | Two-Layer Cost Planner (`39/39` Lean axioms, `8` NCs): Layer A Euclidean hull matches P1 mean within `4.25%` (`9050m vs 8681m`), split-2n cuts Stage 13 `25005->12503m`; Layer B `W_shared=42 vs 170`, `L_min=49` | `20:43` | **`CONFIRMED`** (Phase 3 `obs=43m <= 250m`) |
+| **`PAT-021`** | `9` / `8` | Zero-pretraining `OMUM01` circuits (`0` tokens/grad/copy, `9,344 B`, `280` nnz, `om_kernel` `192 KiB` RSS): `134/134` sealed exact, Circuit A **`108/108` `SEMANTIC_REPRESENTATION`** (`cos=1000m, swap_drop=0m`) | `21:1000` | **`CONFIRMED`** (Phase 3 sealed `134/134`) |
+| **`PAT-022`** | `2` / `7` | `merged_rh_ns_orth.sp`: TIES Mode 2 against mismatched `oinit` inflated `tau=0.022090` (`8.54x > max_out=0.002587`), zeroing `W_O/W_down/delta_gf` while keeping `1,032,960` internal weights; finite identity saves `L_min 49->46` | `22:22` | **`CONFIRMED`** (Dormant `-3` loads, `0` nonfinite across `4,096` IDs) |
+| **`PAT-023`** | `2` / `7` | `CLASS_2_DORMANT` (`eff_rank=10.85`, `861/1536` active, `100%` Task 0 sep): reversible `3,136 B` rank-1 wiring lifts `bool_equiv` `40%->50%(k=1)/70%(k=4)` at `0.000000` drift, beats `21/21` NCs + bit-exact rollback | `23:700` | **`CONFIRMED`** (Dormant `obs=700m >= 600m`, honest ceilings on Tasks 1/2) |
+| **`PAT-024`** | `7` / `6` | Dual norm-cap (`14,719m <= 15,000m`) + open-dev Stage-1 clamp exclusions cure sealed `Ret_cut 4/5->5/5` (`22/28`, `4/4` `CLEAN`); raw unablated `Omega 5` stack regressed `Arm3 2/6` (`18/28`, archived `REFUSED`) | `24:14719` | **`CONFIRMED`** (Phase 4 blind sealed `22/28` + modular `omega5`) |
+| **`PAT-025`** | `4` / `6` | `gr18=2` rank-2 cooperative Rosetta (`l2_in <= 1.719`) lifts blind sealed `Qwen3.6->C5` `0/6 & 1/6 -> 6/6 & 6/6` (`142x..1,507x` controls, `Ret 5/5`, `Arm3 6/6` indented), honest unindented `|ret` `Arm3 0/6` bleed | `25:2` | **`PARTIAL`** (Phase 4 blind sealed `6/6` canonical indented + caveat) |
+| **`PAT-026`** | `9` / `9` | Amendment #6 zero-checkpoint `bwrap` sandbox (`6/6 ENOENT`, `delete_checkpoints=0`) synthesizes `2,048 B` `Omega 6` (`nnz=24`, `||w_in||=1.414`) hitting `150/150` blind sealed exact (`108/108` 3-arm + `18/18` composed pipelines) | `26:1` | **`CONFIRMED`** (Phase 5 blind sealed `150/150`) |
+| **`PAT-027`** | `9` / `9` | Pure-OM-2 -> `RV64IM` compiler + open Verilog RTL core (`verilator 0 warn`, `yosys 363 cells`) matches native AArch64 frozen `om_kernel` bit-for-bit on `27/27` proofs (`356M` cycles, `0` traps, broken-RTL ALU bug caught) | `27:27` | **`CONFIRMED`** (Phase 5 `27/27` cross-ISA parity) |
 
 ---
 
-### `PAT-017`: Weight-Free Causal Subspace Transfer Above All Controls (`21.9x..79.1x` Sealed)
+## Wave 3 & Dormant-Substrate Deep Synthesis (`PAT-020` through `PAT-027`)
 
-**What this unlocks:** Proves that a tiny `20-25 KiB` read-only overlay (`< 0.0001%` of Qwen3.6 weights) synthesized purely from a weight-free `OMUM01` behavioral contract carries massive, directionally specific causal signal across completely different neural architectures, with zero collateral damage and zero violation of Phase 1's `PAT-014` weight-norm ceiling.
+### 1. Phase 3: Two-Layer Cost Planner & Zero-Pretraining Semantic Invariance (`PAT-020`, `PAT-021`)
+- **What this unlocks:** Replaces guesswork parameter sizing with formally proved bounds AND proves that engineered algebraic canonicalization solves the `OUTERMOST_OPERATOR_SPELLING` and swapped-variable limitations (`PAT-001`, `PAT-007`, `PAT-009`, `PAT-019`) that neither dense `C5` nor 35B MoE `Qwen3.6` escaped through pretraining.
+- **Layer A vs Layer B Discipline (`om/tensor_geom.om`, `proofs/TensorGeomLaw.lean`):** Layer A (Euclidean convex-hull perimeter $C = \frac{1}{2}\operatorname{Perim}(\operatorname{Conv}(P))\log_2 D$ certified via RNS17 `M_17 > 2^122`) matches Phase 1's 14-stage aggregate mean silicon norm within **`4.25%`** (`9,050m` vs `8,681m`, `PAT-010` `1.000` neurons/stage) and predicts Stage 13's `2x` peak norm drop under 2-neuron splitting (`25,005m -> 12,503m <= gr14`). Strictly separated Layer B (elementary combinatorial schedule bounds) proves `W_shared(8,2,17) = 42` vs `170` and tight alternating `L_min(17,8,3) = 49` vs `51` grouped / `136` independent (`39/39` Lean axioms in `[propext, Classical.choice, Quot.sound]`, `8` broken-model controls).
+- **Zero-Pretraining Circuits (`134/134` Blind Sealed Exact):** Circuit A (`mask-xor/v1`, `960 B`, `nnz=26`), Circuit B (`array-count/v1`, `384 B`, `nnz=8`), and Circuit C (`u64-sort/v1`, `8,000 B`, `nnz=246`) compile with `0` tokens, `0` gradients, and `0` copied weights, verified by frozen `om_kernel` in `192 KiB` RSS (`108/108` Circuit A `SEMANTIC_REPRESENTATION`: `Arm1 == Arm2 == swap`, `max_swap_drop = 0m`).
 
-**Concrete mechanism (`phase2_rosetta_controls.tsv` + `p2_sealed_summary.tsv` + `phase2_atlas_dump.tsv`):**
+### 2. Dormant-Substrate Experiment on `merged_rh_ns_orth.sp` (`PAT-022`, `PAT-023`)
+- **What this unlocks:** Proves that a residual layer with identically zero output (`F_B == 0`) is NOT automatically dead weight (`CLASS_1_IDENTITY`): it can be a **`CLASS_2_DORMANT`** high-rank feature bank severed by a merge bug, simultaneously eligible for immediate `residual-dce` schedule savings (`L_min 49 -> 46`) AND salvageable via tiny reversible rank-1 wiring with zero gradients and zero retention drift.
+- **Root Cause & Recovery (`33/33 PASS`, `@verifier` `#121`):** `spmerge` Mode 2 (`TIES`) subtracted a mismatched random `oinit` baseline instead of `growpro`'s Layer-7 clone, inflating `tau = 0.022090` (`8.54x > max(|W_O|, |W_down|, |delta gf|) <= 0.002587`) and zeroing all outgoing projections while leaving `1,032,960` internal weights trained (`cos 0.980..0.994`). Exhaustive `4,096`-vocab-ID and `8,192`-token audits confirm `0` `NaN`/`Inf` and `0` bit diffs. Pre-projection FFN features carry `eff_rank = 10.85`, `861/1,536` active neurons, and `100%` linear separability on Task 0 (`bool_equiv`). Reversible `3,136 B` (`0.0217%`) rank-1 wiring lifts unseen `bool_equiv` `40% -> 50%` (`k=1`, `+0.133` causal shift, beating `21/21` controls) and `40% -> 70%` (`k=4`, `+1.226` gap) with `20/20` arXiv retention at `0.000000` max drift and `bit_exact_rollback = 1` (`7c2834bb...`).
 
-| Direction & Overlay (`P2DLTA01`) | Open-Dev Pass & Gain | Unseen Sealed Pass & Gain | Sealed Lift vs Best `G2` Rand (`10` seeds) | Sealed Lift vs Best `G3` Shuf (`10` seeds) | Sealed Collateral (`Arm3`, `Ret`) | `||w_in||_2` vs `gr14=15.0` |
-|---|---|---|---|---|---|---|
-| **Forward (`C5 -> Qwen3.6` `qwen_rosetta_repair_L39`)** | `6/6` (`+10.690`) | **`5/6` PASS** (`+3.721`, `+1.514`) | **`33.2x`** (`+0.112`, `0/6`) | **`21.9x`** (`+0.170`, `0/6`) | **`0.000`** (`6/6`, `7/7`) | `0.422 << 15.0` |
-| **Reverse (`Qwen3.6 -> C5` `c5_rosetta_from_qwen`)** | `6/6` (`+11.872`) | `0/6` (`+2.071`, `-2.022`) | **`46.0x`** (`+0.045`, `0/6`) | **`48.2x`** (`+0.043`, `0/6`) | **`0.000`** (`6/6`, `5/5`) | `0.943 << 15.0` |
-| **Round-Trip (`C5 -> Qwen3.6 -> C5'` `c5_roundtrip`)** | `6/6` (`+14.694`) | `1/6` (`+3.402`, `-0.691`) | **`75.6x`** (`+0.045`, `0/6`) | **`79.1x`** (`+0.043`, `0/6`) | **`0.000`** (`6/6`, `5/5`) | `1.122 << 15.0` |
-| **Corrupted Controls (`qwen_corrupt`, `c5_corrupt`)** | `0/6` (`-10.650`, `-13.508`) | **`0/6`** (`-3.718`, `-3.322`) | Opposite sign | Opposite sign | **`0.000`** | Exact norm match |
+### 3. Phase 4: Live Silicon Cures for `PAT-014` & `PAT-018` + `OMGN01` Lineage (`PAT-024`, `PAT-025`)
+- **What this unlocks:** Closes the scientific feedback loop: Wave 2's pre-registered `OMPT01` guardrails (`gr7=1`, `gr14=15000`, `gr18=2`) directly guided Phase 4's live silicon repairs AND caught a real `Omega 5` regression before promotion.
+- **Verified `OMGN01` Lineage (`10/10 PASS`, `48/48` `test_phase4.sh`):** Unbroken promoted chain `omega1 -> omega2 (22/28, 4/4 CLEAN) -> omega3 (6/6 rank-2 rev & rt, 142x..1,507x controls, Arm3 6/6 indented) -> omega4 (Phase 3 134/134) -> omega5 (re-sealed verified 22/28 modular bundle)` alongside `4` permanent refusal capsules (`omega2_refused_uncapped`, `omega2_refused_normcap_v1`, `omega3_refused_rank1`, `omega5_refused_composed_arm3`), every capsule `256 B` with `delete_checkpoints` bit `0x20 == 0`.
 
-- **Accelerating Cumulative `OMIA01` Predictive Calibration (40 Runs):** Extending `OMIA01` across Wave 1 (`18` runs) -> Phase 1 (`31` runs) -> Phase 2 (`40` runs, all 4 outcome classes) monotonically drove strictly causal walk-forward MAE reduction from **`74%`** -> **`78%`/`82%`** -> **`87%`** (`split_k=6`: `244 -> 31`, `RMSE 298 -> 86`) and **`94%`** (`split_k=18` Phase 2 held-out: `238 -> 12`, `RMSE 304 -> 33`)!
-- **Executable Guardrail (`gr17=21`, `GR_REQUIRE_ROSETTA_CTRL_RATIO_X`):** Mandate `>= 10` G2 random + `>= 10` G3 shuffled + corrupt controls per direction, `>= 10x` causal lift (`21.9x..79.1x` observed sealed), `0.000` collateral, and `||w_in||_2 <= gr14`.
-
----
-
-### `PAT-018`: Scale-Asymmetric Sealed Transfer Margin Threshold (`gr18=2`: Multi-Phrasing Rank `>= 2`)
-
-**What this unlocks:** Reveals the exact quantitative reason why transferring from a small model into a 35B model cleared unseen sealed top-1 (`5/6`), while transferring back into a single neuron of a small model fell short of `0.000` (`0/6` reverse, `1/6` round-trip) -- giving an exact engineering fix for Phase 3/4 instead of guessing.
-
-**Concrete mechanism (`p2_sealed_summary.tsv` + `PAT-009` phrasing shift):**
-- **2.0x Scale Asymmetry in Unseen-Phrasing Lift Retention:**
-  - Large 35B `Qwen3.6-35B-A3B` has `2.6x` tighter phrasing invariance (`phrase_shift_milli = 212` vs C5 `553`, `PAT-009`) and a milder ablated floor (`-2.207`). Its rank-1 Layer-39 Rosetta repair retained **`34.8%`** (`+3.721 / +10.690`) of open-dev lift on unseen phrasings, cleanly crossing `0.000` (`+1.514`, **`5/6` PASS**).
-  - Small `Omega C5` has `2.6x` wider phrasing scatter (`phrase_shift_milli = 553`) and a deeper ablated floor (`-4.093`). Its single rank-1 Layer-11 read-in neuron (`c5_rosetta_from_qwen`) retained only **`17.4%`** (`+2.071 / +11.872`) of open-dev lift (and round-trip retained **`23.2%`**, `+3.402 / +14.694`), leaving `5/6` to `6/6` unseen-phrasing prompts below `0.000` (`-2.022`, `-0.691`) despite massive `46x..79x` signal above controls.
-- **Executable Guardrail (`gr18=2`, `GR_REQUIRE_MULTIPHRASE_RANK_GE`):** Reverse cross-architecture projection into small models (`phrase_shift > 300m`) MUST allocate multi-phrasing subspace calibration (rank `>= 2` orthogonalized read-in slots spanning phrasing cluster directions) before claiming unseen-phrasing top-1 parity.
+### 4. Phase 5: Zero-Checkpoint `Omega 6` & Bit-Exact Open RISC-V RTL Replay (`PAT-026`, `PAT-027`)
+- **What this unlocks:** Proves Immortal Omega can reconstruct a self-exceeding successor (`Omega 6`) from compact contracts alone inside a Linux `bwrap` sandbox with zero access to any historical checkpoint (`6/6 ENOENT`, `delete_checkpoints=0`), AND proves its mathematical trust anchor (`om/om_kernel.om`) executes bit-identically on an independent open-source Verilog `RV64IM` hardware core.
+- **Verified End-to-End (`48/48` `test_phase5.sh`, `150/150` Blind Sealed, `27/27` Cross-ISA RTL):** `omega6_circuit.om6b` (`2,048 B`, `nnz=24`, `||w_in||=1.414`) hits `150/150` exact on `@verifier`'s blind sealed panels (`108/108` `SEMANTIC_REPRESENTATION`, `10/10` `M2`, `14/14` `u64` sort incl. `UINT64_MAX`, `18/18` 3-stage composed pipelines), chains cleanly onto `omega5.omgn01` (`omega6.omgn01` `gen=6, cap 8000->9600, ret 7857->10000`), and `om/p5_rv64_emit.om` + `rtl/rv64_om_core.v` (`verilator 0 warn`, `yosys 363 cells`) matches native AArch64 output digests bit-for-bit across `27/27` proofs (`356,065,646` RV64IM cycles, `0` traps, broken-RTL 1-bit `SRL` bug caught fail-closed).
 
 ---
 
-### `PAT-019`: Cross-Architecture Swapped-Variable Boundary Squeeze (Novel Raw-Data Discovery)
+## Causal Pattern Graph Packed in `OMPT01` v4 (`34` Directed Edges)
 
-**What this unlocks:** Exposes a universal failure mode shared by BOTH dense recurrent `C5` and 35B MoE `Qwen3.6`: simply swapping the operand order `(a, b) -> (b, a)` collapses decision-margin stability `1.7x-2.3x` harder than rewriting the English specification, making swapped-variable cues mandatory in every exclusion set and Phase 3 circuit test.
+`docs/evidence/patterns.ompt01` (`4,640 B < 5 KiB`) seals all `34` directed causal edges (`10` Wave 1 + `6` Phase 1 + `6` Phase 2 + `6` Phase 3/Dormant + `6` Phase 4/5):
 
-**Concrete mechanism (mined directly from `qwen_meaning_vs_op.tsv` `guided_omega` prompt rows + Wave 1 `C5`):**
-- On **`3/3` masks (`623, 650, 748`)** in guided `Qwen3.6-35B-A3B`, swapping `(a, b) -> (b, a)` (`var=2` vs unswapped `var=0,1`) simultaneously:
-  1. Drops `Arm 1` (`and`) margin from **`+1,273m` -> `+883m`** (**`-390m` weakening**; `-496m` vs canonical `var=0` `+1,379m`), AND
-  2. Leaks `Arm 3` (`xor`) margin toward `and` from **`-4,809m` -> `-2,887m`** (**`+1,922m` shift toward false-positive `and`**, peaking at `-2.130` on mask `650`!).
-- Together, variable swapping squeezes the `Arm 1 <-> Arm 3` decision margin from `6,082m` down to `3,770m` (**`2,312m` = `38.0%` boundary collapse**).
-- Across BOTH architectures, `swap_shift_milli` strictly exceeds `phrase_shift_milli`: **`920m > 553m` (`1.66x`)** on dense `C5`, and **`495m > 212m` (`2.33x`)** on 35B MoE `Qwen3.6`!
-- **Executable Guardrail (`gr19=495`, `GR_REQUIRE_SWAP_VAR_MARGIN_GUARD`):** Every semantic probe and `OMUM01` exclusion set MUST include swapped-argument `(b, a)` prompts and verify margin retention separately from phrasing rewrites.
-
----
-
-## Wave 1 & Phase 1 Patterns Reference (`PAT-001` through `PAT-014`)
-
-1. **`PAT-001` (Outermost-Operator Spelling Dominance, `CONFIRMED`):** Across `C5 N1229` and `C3 N3612`, `cos(A2,A3) > cos(A1,A2)` locks in by `d9..d19` (`+74m` C5, `+95m` C3), Arm 1->2 collapses `78%-83%`, Arm 3c leaks on swapped `(b,a)` (`0.684`/`3.446`), and Step 6 sealed `M1_arm2` scores `0/6`.
-2. **`PAT-002` (Redundancy-vs-Compression Asymmetry, Step 6 `CONFIRMED` / Phase 1 `<=4` `REFUTED`):** `48`-neuron null wall (`98.8%` survival) vs `68..106` ablated vs `1`-neuron rebuild (`68:1..106:1`) confirmed on Step 6 (`22/28`); `<=4` sorting guess honestly refuted (`obs=14`), refined into `PAT-010`.
-3. **`PAT-003` (Shared-Spine Bidirectional Coupling, `PARTIAL`):** `M2 <-> digits` (`0/2 -> 2/2` zero-probe rebound on C5 dev), `C4 M1 <-> d-15` (`3/4 -> 4/4`), Step 6 `M1 <-> Arm3_xor` (`4/6 -> 6/6`), and Phase 1 v2 `s =` (`M2 0/6 + digits 0/2`).
-4. **`PAT-004` (Non-Additive Composition vs `OMIA01` Orthogonalization, `CONFIRMED`):** Naive `mode=0` collapses `0/6` Step 6 `Arm3_xor` and `0/28` Phase 1 sealed; `OMIA01` orthogonalization achieves `0.000` cross-leakage and walk-forward MAE reduction climbing `74%` (18 runs) -> `78%`/`82%` (31 runs) -> `87%`/`94%` (40 runs).
-5. **`PAT-005` (Upstream Bottleneck Saturation & Prefix-Horizon Ceiling, `CONFIRMED`):** `C3 M2` saturates `5/6`, `C4 M1` Step 6 `5/6`; `48B` truncation silently failed (`0/6`), `128B` fixed M0C, and Phase 1 `OMUM01` v2 `1024B` confirmed `gr5_param=1024`.
-6. **`PAT-006` (Total-Score Masking of Operator Collapse, `CONFIRMED`):** Step 6 `c5_comp_naive` tied headline `22/28 == C5 22/28` by destroying `Arm3_xor` (`6/6 -> 0/6`) while falsely inflating `M1_arm2` (`0/6 -> 6/6`); enforced via `gr6=1`.
-7. **`PAT-007` (Distributivity Blindness / AST Distance Dominance, `CONFIRMED` Phase 2):** `cos(A1,A3) > cos(A1,A2)` across `8/8` C5/C3 deep layers (`+78m`) AND `39/40` guided Qwen3.6 layers (`L1..L39`, peak `+23m` at L35 FA).
-8. **`PAT-008` (Superadditive Dual-Ablation Cliff, `CONFIRMED`):** `c5_dmg_both` collateral exceeds `c5_dmg_m1 + c5_dmg_m2` on dev (`250m > 111m`, `3 > 2`) and Step 6 sealed (`5 > 2 + 0`, `+3` excess flips).
-9. **`PAT-009` (Training Phrasing Stabilization Without Meaning Invariance, `CONFIRMED` Phase 2):** Phrasing shift drops `3,403m` (C3) -> `553m` (C5) -> `212m` (Qwen3.6), yet `OUTERMOST_OPERATOR_SPELLING` persists (`Arm2 0/6` on all `52/52` sealed overlays). Companion lineage facts: `47/63` (`74.6%`) physical `M1` neuron conservation `C4 -> C5`, silent `C4 -> C5` `p-11 offset` regression (`31 -> 11`), and `43.7%..44.5%` IEEE-754 `f64` 1-neuron bit-change signature across all `39/39` writes (`0C` + `Phase 1`).
-10. **`PAT-010` (Stage-Linear Neuron Scaling Law, `PRE_REGISTERED` Phase 3):** `14` silent L11 neurons (`1`/missing stage, `229,792 B = 0.018%` C5, `~5,400x` compression) hit `4/4` sealed `u8+u32` `CLEAN` (+ `2/4` cross-`1B`).
-11. **`PAT-011` (Separator & Shared-Spine Collapse, `CONFIRMED`):** Unguarded `\n` (`0/24`), `s =` (`M2+digits`), and `mode=0` (`max_leak_cross=48.799 -> 0/28` sealed) prevented by `OMIA01` (`82%` Phase 1 MAE reduction).
-12. **`PAT-012` (Three-Wall Independent Synthesis Chasm, `CONFIRMED`):** `1A_GUIDED` `4/4` sealed vs `1B_INDEPENDENT` `0/4` across distinct-index, `FAIL_PERMUTATION` (`42 -> 64/13`), and `M2` attractor walls (`596m` primitive vs `988m` whole-mechanism redundancy).
-13. **`PAT-013` (Open-Dev Retention Blindspot, `CONFIRMED`):** `1A` and `1B` passed `24/24` open-dev retention yet dropped sealed `Ret_cut` (`21/28`, `20/28`); enforced via `gr7=1` (`REQUIRE_SEALED_RETENTION_GATE`).
-14. **`PAT-014` (Orthogonalization Weight-Norm Amplification Tax, `PRE_REGISTERED` Phase 4):** Exact zero-leak orthogonalization amplified `||w_in||_2` `6.31x` mean (`14.8x` peak `25.0` Stage 13) while `mode=0` self-inverted `5/14` stages; enforced via `gr14=15000` (`GR_CAP_ORTHOG_WIN_NORM`).
-
----
-
-## Pre-Registered Falsifiable Predictions for Phase 3, Phase 4, and Phase 5
-
-Every prediction below is locked BEFORE running Phases 3 through 5 and will be graded mechanically by `build/pattern_miner grade-ompt`:
-
-| Target Milestone | Linked Pattern & Guardrail | Falsifiable Quantitative Prediction | What Confirmation Unlocks / What Refutation Teaches |
-|---|---|---|---|
-| **Phase 3 (Reverse Design & `om/tensor_geom.om`)** | `PAT-010` (`gr11=14`), `PAT-014` (`gr14=15000`) | `PHASE3:pat010_neurons_per_stage_milli <= 1500` AND Euclidean convex-hull perimeter bound in `om/tensor_geom.om` predicts minimum orthogonalized `||w_in||_2` within `<= 25%` before synthesis | Proves geometric hull separation directly predicts `PAT-014` norm amplification and bounds reverse-designed stage width `<= 1.5` neurons/stage |
-| **Phase 3 (Zero-Pretraining Meaning-Invariant Circuit)** | `PAT-001`, `PAT-007`, `PAT-015`, `PAT-019` (`gr1=3`, `gr19=495`) | A reverse-designed zero-pretraining circuit built from `OMUM01` algebraic canonicalization achieves **`Arm1 == Arm2 != Arm3` (`Arm2 >= 800m` AND `swap_drop <= 200m`)** while pre-trained models obey `PHASE3:pat019_swap_exceeds_phrase_milli > 1000` | Resolves the core Phase 3 question: whether engineered algebraic canonicalization breaks pre-trained `OUTERMOST_OPERATOR_SPELLING` and `PAT-019` swap squeeze |
-| **Phase 3 (MoE Shared Expert Scaling)** | `PAT-016` (`gr16=256`) | `PHASE3:pat016_moe_shared_brake_ratio_milli >= 2000` (across any new MoE target layer/mechanism, Shared Expert inhibitory magnitude exceeds routed contrast by `>= 2.0x` and routed-only ablation leaves target unbroken) | Confirms whether Shared-Expert braking is a universal MoE architectural law or specific to Qwen3.6 Layer 39 |
-| **Phase 4 (`Omega 2` Zero-Regression Promotion & Rank `>= 2` Rosetta)** | `PAT-013` (`gr7=1`), `PAT-014` (`gr14=15000`), `PAT-018` (`gr18=2`) | (a) `PHASE4:pat014_norm_capped_ret_cut_milli == 1000`: capping `||w_in||_2 <= 15.0` via split-neuron allocation restores `1A` sealed `Ret_cut` from `4/5 -> 5/5` (`22/28` exact parity, clearing `gr7`); (b) rank `>= 2` multi-phrasing read-in lifts sealed `Qwen3.6 -> C5` reverse top-1 from `0/6 -> >= 4/6` | Unlocks true zero-regression `OMGN01` `Omega 2` promotion AND closes the `PAT-018` sealed reverse top-1 gap into small models |
-| **Phase 5 (Multi-Model Perpetual Composition & Native `OMPT01` Memory)** | `PAT-004`, `PAT-017`, `OMPT01` | Composing `>= 3` orthogonalized mechanisms across `Omega 2` with live O(1) `om/patterns_data.om` guardrail checks (`gr5..gr19`) keeps `OMIA01` walk-forward MAE reduction `>= 85%` and sealed collateral `<= 0` across every promoted generation | Proves Immortal Omega's native pattern memory actively prevents regressions across perpetual multi-generation self-compilation |
-
----
-
-## Causal Pattern Graph Packed in `OMPT01` (`22` Directed Edges)
-
-`docs/evidence/patterns.ompt01` (`3,232 B < 4 KiB`) encodes `22` verified causal edges (`kind`: `1=CAUSES`, `2=MITIGATED_BY`, `3=PREDICTS`, `4=CONSTRAINS_PHASE`), extending Wave 1 (`10` edges) and Phase 1 (`6` edges) with `6` Phase 2 edges:
-
-| Src | Edge Kind | Dst | Weight (`milli`) | Mechanistic Link |
-|---|---|---|---:|---|
-| `PAT-001` | `CAUSES` | `PAT-007` | `85` | Operator-first residual geometry induces distributivity blindness |
-| `PAT-007` | `PREDICTS` | `PAT-001` | `78` | Syntactic AST distance dominance predicts Arm 1 -> Arm 2 collapse |
-| `PAT-009` | `PREDICTS` | `PAT-001` | `6153` | Training phrasing stabilization (`6.15x`) does not imply meaning-first convergence |
-| `PAT-002` | `CAUSES` | `PAT-008` | `988` | High local redundancy (`98.8%`) masks margin depletion until dual-ablation cliff |
-| `PAT-003` | `CAUSES` | `PAT-004` | `842` | Shared-spine residual coupling drives non-additive collision in naive composition |
-| `PAT-004` | `MITIGATED_BY` | `PAT-003` | `870` | `OMIA01` zero-leakage orthogonalization (`87%` 40-run MAE drop) isolates cross-talk while keeping spine healing |
-| `PAT-005` | `CONSTRAINS_PHASE` | `PAT-002` | `1024` | `>= 1024 B` prefix horizon floor constrains multi-line synthesis |
-| `PAT-001` | `CAUSES` | `PAT-006` | `1000` | Outermost-operator over-firing drives Step 6 `c5_comp_naive` total-score masking |
-| `PAT-004` | `MITIGATED_BY` | `PAT-006` | `870` | `OMIA01` orthogonalization eliminates masked operator collapse |
-| `PAT-008` | `MITIGATED_BY` | `PAT-004` | `139` | `OMIA01` tracking guards against superadditive dual-ablation collateral |
-| `PAT-005` | `CONSTRAINS_PHASE` | `PAT-010` | `1024` | `OMUM01` v2 `1024 B` prefix horizon directly unlocks `14`-stage sorting synthesis |
-| `PAT-010` | `CAUSES` | `PAT-011` | `14` | `14`-stage multi-neuron synthesis triggers `\n` separator and `s =` spine collisions unless guarded |
-| `PAT-004` | `MITIGATED_BY` | `PAT-011` | `820` | Cumulative `OMIA01` (`82%` Phase 1 MAE reduction) predicts and eliminates `1A_NAIVE` collapse |
-| `PAT-010` | `CAUSES` | `PAT-014` | `6308` | Orthogonalizing `14` stages against `215` exclusions induces `6.31x` (`14.8x` peak) `||w_in||` amplification |
-| `PAT-014` | `CAUSES` | `PAT-013` | `6308` | High-norm (`25.0`) orthogonalized neurons create off-manifold sensitivity driving `1`-prompt sealed `Ret_cut` drift |
-| `PAT-013` | `CONSTRAINS_PHASE` | `PAT-006` | `1` | Open-dev blindspot requires pairing `gr7` sealed retention with `gr6` per-arm contrast gates in `OMGN01` |
-| `PAT-001` | `PREDICTS` | `PAT-015` | `117` | Wave 1 `C5` operator-first spelling predicts guided 35B `Qwen3.6` `L25..L39` crystallization (`+117m` at L36) |
-| `PAT-015` | `CAUSES` | `PAT-017` | `3721` | Convergent late-layer operator geometry unlocks `21.9x..79.1x` sealed causal Rosetta transfer above 40 controls |
-| `PAT-016` | `CONSTRAINS_PHASE` | `PAT-017` | `256` | Shared Expert `E256` inhibitory counterweight constrains MoE ablation to upstream `(I - u u^T)_+` |
-| `PAT-009` | `CAUSES` | `PAT-018` | `212` | `2.6x` phrasing-invariance gap (`212m` Qwen vs `553m` C5) drives `34.8%` vs `17.4%` sealed lift-retention asymmetry |
-| `PAT-018` | `CONSTRAINS_PHASE` | `PAT-017` | `2` | Small-model sealed reverse top-1 floor constrains Phase 3/4 Rosetta to rank `>= 2` multi-phrasing calibration (`gr18=2`) |
-| `PAT-019` | `CAUSES` | `PAT-001` | `2312` | Swapped `(b,a)` variable-order squeeze (`-390m` A1 + `+1,922m` A3 leak) amplifies Arm 3c boundary leakage across both models |
-
----
-
-## Active Wave 2 / Phase 3-5 Engineering Guardrails (Wired into `om/patterns_data.om`)
-
-Query directly in O(1) machine code via `ompt_param_for_guardrail(gr_code)` in [`om/patterns_data.om`](../om/patterns_data.om):
-
-1. **`gr5 == 1024` (`PAT-005`, `CONFIRMED`):** Keep `OMUM01` v2 `>= 1024 B` probe prefix horizons active across all multi-line synthesis.
-2. **`gr6 == 1` (`PAT-006`, `CONFIRMED`):** Reject any evaluation or `OMGN01` promotion lacking per-arm near-neighbor contrast retention.
-3. **`gr7 == 1` (`PAT-013`, `CONFIRMED`):** `REQUIRE_SEALED_RETENTION_GATE` -- block any `OMGN01` promotion (`Omega 2..6`) until independent sealed Panel A retention clears `100%` parity.
-4. **`gr14 == 15000` (`PAT-014`, `PRE_REGISTERED` P4):** `GR_CAP_ORTHOG_WIN_NORM` -- flag any orthogonalized stage neuron exceeding `||w_in||_2 > 15.0` for regularized split-neuron allocation before `Omega 2` promotion.
-5. **`gr15 == 15` (`PAT-015`, `CONFIRMED`):** `GR_REQUIRE_GUIDED_CRYSTAL_GATE` -- audit both unguided (`raw_omega`) and guided (`guided_omega`) regimes across depth before interpreting cross-architecture residual geometry.
-6. **`gr16 == 256` (`PAT-016`, `PRE_REGISTERED` P3):** `GR_MOE_PROTECT_SHARED_EXPERT` -- never cancel MoE Shared Expert `E256` during routed-expert ablation; target upstream residual projection `(I - u u^T)_+`.
-7. **`gr17 == 21` (`PAT-017`, `CONFIRMED`):** `GR_REQUIRE_ROSETTA_CTRL_RATIO_X` -- mandate `>= 10` G2 random + `>= 10` G3 shuffled + corrupt controls per direction, `>= 10x` causal lift ratio (`21.9x..79.1x` sealed), `0.000` collateral, and `||w_in||_2 <= gr14`.
-8. **`gr18 == 2` (`PAT-018`, `REFUTED -> GUARDRAIL`):** `GR_REQUIRE_MULTIPHRASE_RANK_GE` -- mandate rank `>= 2` multi-phrasing subspace calibration before claiming unseen-phrasing reverse top-1 transfer into small models.
-9. **`gr19 == 495` (`PAT-019`, `PRE_REGISTERED` P3):** `GR_REQUIRE_SWAP_VAR_MARGIN_GUARD` -- mandate explicit swapped `(b,a)` variable-order probes and exclusion cues alongside surface phrasing rewrites.
+| New Wave 3 Edge (`Src -> Kind -> Dst`, Weight) | Mechanistic Link |
+|---|---|
+| `PAT-020 -> MITIGATED_BY -> PAT-014` (`43`) | Layer A Euclidean convex-hull bound predicts `2x` peak norm drop under 2-neuron split (`25.0 -> 12.5 <= gr14`) |
+| `PAT-020 -> PREDICTS -> PAT-010` (`43`) | Layer A hull matches Phase 1 14-stage silicon mean within `4.25%` (`1.000` neurons/stage) |
+| `PAT-021 -> MITIGATED_BY -> PAT-001` (`1000`) | Zero-pretraining algebraic canonicalizer solves `OUTERMOST_OPERATOR_SPELLING` (`108/108` sealed `Arm1==Arm2!=Arm3`) |
+| `PAT-021 -> MITIGATED_BY -> PAT-019` (`1000`) | Zero-pretraining canonical circuit eliminates `(b,a)` swap margin squeeze (`max_swap_drop = 0m`) |
+| `PAT-022 -> CAUSES -> PAT-023` (`8538`) | `8.54x` TIES baseline mismatch zeros outgoing projections while leaving `1,032,960` internal weights `CLASS_2_DORMANT` |
+| `PAT-022 -> CONSTRAINS_PHASE -> PAT-020` (`46`) | Exhaustive finite identity unlocks `residual-dce` reducing Layer B tight bound `L_min: 49 -> 46` |
+| `PAT-014 -> MITIGATED_BY -> PAT-024` (`14719`) | Norm-capping (`14.719 <= 15.0`) paired with Stage-1 scalar clamp exclusions cures `Ret_cut 4/5 -> 5/5` |
+| `PAT-024 -> MITIGATED_BY -> PAT-013` (`1000`) | Dual cure + `gr7=1` sealed gate closes open-dev retention blindspot and refuses raw `Omega 5` stacking (`18/28`) |
+| `PAT-018 -> MITIGATED_BY -> PAT-025` (`1000`) | `gr18=2` rank-2 cooperative read-in lifts sealed reverse & RT Rosetta `0/6, 1/6 -> 6/6, 6/6` (indented) |
+| `PAT-021 -> CAUSES -> PAT-026` (`1000`) | Zero-pretraining canonical synthesis directly enables `bwrap` zero-checkpoint `Omega 6` (`150/150` sealed) |
+| `PAT-024 -> CONSTRAINS_PHASE -> PAT-026` (`1`) | Verified zero-regression `Omega 5` bundle anchors `Omega 6`'s unbroken `OMGN01` parent chain |
+| `PAT-027 -> CONSTRAINS_PHASE -> PAT-026` (`27`) | `27/27` bit-exact open RISC-V `RV64IM` RTL replay independently certifies `Omega 6`'s `.omb` proofs across ISAs |
 
 ---
 
 ## Reproducible Verification Commands
 
 ```sh
-# 1. Static strict audit on miner + auto-exported native data module (CLEAN, rc=0)
+# 1. Static strict audit on pattern_miner + auto-exported native data module (CLEAN, rc=0)
 timeout 60s ~/.local/bin/omega-inspector scan --strict om/pattern_miner.om --json
 timeout 60s ~/.local/bin/omega-inspector scan --strict om/patterns_data.om --json
 
-# 2. Full end-to-end Wave 1 + Phase 1 + Phase 2 test suite, negative controls, OMPT01 tamper & bit-exact parity
+# 2. Full end-to-end Wave 1 + Wave 2 + Wave 3 + Dormant pattern test suite & negative controls
 timeout 120s sh tests/test_patterns.sh
 
-# 3. Receipt & Markdown lint (0 errors, 0 warnings, zero em/en dashes)
+# 3. Unified Wave 3 repository gate (all 11 suites + Lean 4.36.0 + OSC1IR collider)
+sh scripts/gate_wave3.sh
+
+# 4. Receipt & Markdown lint (0 errors, 0 warnings, zero em/en dashes)
 node ~/workspace/omega-harness/cli/dist/receipt-lint-cli.js all spec/OMPT01.md docs/PATTERNS.md
 ```

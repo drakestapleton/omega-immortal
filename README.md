@@ -1,87 +1,64 @@
 # Immortal Omega (`omega-immortal`)
 
-`omega-immortal` builds a verifiable, non-destructive, self-exceeding sovereign intelligence lineage (`Omega 1..6`) anchored to a tiny frozen mathematical kernel (`< 1,500 LOC`), weight-free mechanism contracts (`OMUM01`), a 7-dimension interference memory (`OMIA01`), and a tamper-evident zero-regression promotion ratchet (`OMGN01`).
+`omega-immortal` builds a verifiable, non-destructive, self-exceeding sovereign intelligence lineage (`Omega 1..6`) anchored to a tiny frozen mathematical kernel (`< 1,500 LOC`), weight-free mechanism contracts (`OMUM01`), a 7-dimension interference memory (`OMIA01`), a self-verifying native pattern engine (`OMPT01`), and a tamper-evident zero-regression promotion ratchet (`OMGN01`).
 
-Everything in the kernel, ledger, mechanism tools, interference atlas, and contract validator is written in **Pure Seeded Omega (`OM-2`)** compiled by the pinned `omc` binary (`6ac2b1e7...`), with zero C, zero `gcc`, and zero Python or shell hot-path logic.
+Everything in the software stack (kernel, ledger, mechanism tools, interference atlas, pattern memory, neural circuit compiler, `RV64IM` emitter, and contract validator) is written in **Pure Seeded Omega (`OM-2`)** compiled by the pinned `omc` binary (`6ac2b1e7...`), with zero C, zero `gcc`, and zero Python or shell hot-path logic, plus an open-source synthesizable Verilog `RV64IM` RTL core (`rtl/rv64_om_core.v`) for cross-ISA hardware replay of the frozen kernel.
 
 ## What This Unlocks
 
-Think of a normal trained model like a single fragile hard drive: if the weights drift or disappear, its skills vanish and you cannot prove why. `omega-immortal` separates *what a capability means* from *one fragile copy of weights*:
+Think of a normal trained model like a single fragile hard drive: if the weights drift or disappear, its skills vanish and you cannot prove why. `omega-immortal` separates *what a capability means* from *one fragile copy of weights*, and now completes the full `Omega 0 -> Omega 6` loop:
 
-- **Tiny Auditable Trust Boundary (`om-kernel` + `OMCR01`):** A static-arena, zero-heap logical kernel verifies `.omb` proof certificates and requires every static-arena reflector (including the 17-prime RNS exact near-tie margin checker, `M > 2^122`) to hold both a matching SHA-256 identity AND a separately verified `SOUNDNESS_CERT` in the crumb ledger (Amendment #4).
-- **Portable Mechanisms Without Copying Weights (`OMUM01` + `OMIA01`):** Behavioral-equivalence semantic IDs, concrete near-neighbor `distinguishing_witness` counterexamples, 3-arm Meaning-vs-Operator-vs-Syntax factorial probes, and a 7-dimension cumulative interference atlas record every success, partial, null, and failure so later generations predict and avoid collateral damage (Amendment #5).
-- **Zero-Leakage Scientific Discipline (Amendments #1, #2, #3):** Anchor parent `C5` (`frozen/A`) stays read-only and SHA-256 pinned; unseen evaluation panels stay under exclusive `@verifier` custody; Phase 1 strictly separates Branch `1A_GUIDED` from zero-hint Branch `1B_INDEPENDENT` synthesis.
-- **Non-Destructive Immortality (Amendment #6):** Immutable checkpoints are NEVER deleted. Phase 5 keeps originals intact in inaccessible archival storage and proves reconstruction, full retention, a self-exceeding successor, and bit-exact open RISC-V RTL replay of `om-kernel` inside a zero-checkpoint sandbox.
+- **Tiny Auditable Trust Boundary (`om-kernel` + `OMCR01` + Open RISC-V RTL):** A frozen `1,450`-LOC static-arena logical kernel verifies `.omb` proof certificates and requires every static-arena reflector (including 17-prime RNS exact arithmetic `M > 2^122`) to hold both a matching SHA-256 identity AND a separately verified `SOUNDNESS_CERT` (Amendment #4). Phase 5 proves bit-exact output-digest parity between native AArch64 and an open Verilog `RV64IM` RTL core across all `27/27` positive and negative-control proofs (`356M` cycles, `0` traps).
+- **Portable Mechanisms & Zero-Pretraining Semantic Invariance (`OMUM01` + `OMIA01` + Phase 3):** Weight-free behavioral contracts transfer across completely different model families (`C5 <-> Qwen3.6-35B-A3B`) and compile directly into minimal zero-pretraining neural circuits (`0` tokens, `0` gradients, `0` copied weights) achieving true `SEMANTIC_REPRESENTATION` (`108/108` blind sealed `Arm1 == Arm2 == swap != Arm3`).
+- **Dormant-Substrate Recovery & Two-Layer Cost Planning:** Proves that a TIES-merged specialist layer with identically zero output (`merged_rh_ns_orth.sp`, `tau=0.022090` `8.54x` baseline-mismatch pruning) is `CLASS_2_DORMANT` (NOT dead `CLASS_1_IDENTITY`), saving `L_min 49 -> 46` via `residual-dce` while lifting unseen Boolean equivalence `40% -> 70%` via a reversible `3,136 B` rank-1 delta at `0.000000` retention drift and bit-exact rollback.
+- **Zero-Regression Ratchet & Non-Destructive Immortality (`OMGN01` + Amendment #6):** Immutable checkpoints (`C5 frozen/A`, `C3..C6`, `Qwen3.6`, `merged_rh_ns_orth.sp`) are NEVER deleted (`delete_checkpoints=0`). `Omega 6` reconstructs inside a Linux `bwrap --unshare-all --unshare-net` sandbox (`6/6 ENOENT` on archival checkpoints), clears `150/150` blind sealed exact checks, and chains cryptographically onto the verified `Omega 1..5` `OMGN01` ladder (`10/10` capsules verified, including `4` permanently archived refusals).
 
-## Honest Status Summary
+## Honest Status Summary (Waves 1, 2, and 3 + Dormant-Substrate Complete)
 
-Waves 1 and 2 are verified on DGX Spark ARMv9 CPU (`CPU_ISOLATED`, `342/342` automated tests plus Lean 4.36.0 and `OSC1IR` collider PASS); Phases 3, 4, and 5 remain `NOT_RUN`. Two key sealed realities are highlighted up front with zero spin: (1) in Phase 1, Branch `1A_GUIDED` clears `4/4` unseen sealed sorting prompts on both `u8` and `u32` (`omega-inspector --strict CLEAN`) with zero gradients, while sealed Panel A caught `1` unseen `Ret_cut` regression (`4/5`, blocking `OMGN01` promotion until Wave 3 norm tightening) and zero-hint Branch `1B_INDEPENDENT` hit an honest `0/4` boundary across 3 structural walls; (2) in Phase 2, independent 52-overlay unseen sealed evaluation classifies strict top-1 cross-architecture Rosetta transfer as `UNIDIRECTIONAL_ONLY` (Forward `C5 -> Qwen3.6` `5/6` PASS vs Reverse `Qwen3.6 -> C5` `0/6` and Round-Trip `1/6`), even though bidirectional continuous causal margin beats all `40/40` matched random and channel-shuffled controls by `21.9x..79.1x` with `0.000` collateral drift and `52/52` `Arm2 0/6` confirming `OUTERMOST_OPERATOR_SPELLING`.
+All milestones (`0B`, `0C`, `Phase 1`, `Phase 2`, `Phase 3`, `Dormant-Substrate`, `Phase 4`, `Phase 5`, and `OMPT01` v4) are independently verified on DGX Spark ARMv9 CPU (`CPU_ISOLATED`; GPU Scope `verdict=NOT_RUN`, `gpu_state=BLOCKED_HARDWARE`, `XID_DELTA=NOT_RUN`; live `:18090` undisturbed). Four honest scientific boundaries and caveats are kept front and center with zero spin:
+1. **Phase 1 & Phase 4 `PAT-014` Dual-Cause Cure:** Uncapped Phase 1 `1A` (`25.0` norm) and norm-cap-only `v1` (`14.74`) both dropped `1` blind sealed `Ret_cut` prompt (`21/28`, permanently archived `REFUSED_REGRESSION`); pairing `gr14=15000` norm-capping (`14.719`) with open-dev Stage-1 scalar clamp exclusions (`v2`) cured sealed `Ret_cut` to **`5/5` (`22/28` exact parity)** + `4/4` `u8`/`u32` `CLEAN` (trading cross-`1B` `3/4 -> 1/4`). Raw unablated `Omega 5` weight stacking regressed blind sealed `Arm3_xor` to `2/6` (`18/28`) and was permanently archived as `REFUSED_REGRESSION`, with `omega5.omgn01` re-sealed cleanly onto the verified `22/28` modular bundle.
+2. **Phase 2 & Phase 4 `PAT-018` Bidirectional Rosetta Caveat:** Phase 2 rank-1 sealed top-1 was honestly `UNIDIRECTIONAL_ONLY` (`C5 -> Qwen3.6` `5/6` PASS vs `Qwen3.6 -> C5` `0/6` rev / `1/6` rt despite `21.9x..79.1x` causal lift). Phase 4 `gr18=2` rank-2 cooperative read-in lifted blind sealed `Qwen3.6 -> C5` to **`6/6` rev & `6/6` rt (`142x..1,507x` above 20 controls, `Ret 5/5`, `Arm3 6/6` under canonical indented `|  ret`)**, while honestly logging `-9.4..-11.4` `Arm3` bleed (`0/6`) under unindented `|ret` prefixes.
+3. **Phase 1 Zero-Hint `1B` & Dormant Feature Ceilings:** Zero-hint Branch `1B` hit `0/4` sealed sorting across 3 structural walls (`PAT-012`), later bypassed by Phase 3's zero-pretraining circuit compiler (`16/16` sealed sort). On `merged_rh_ns_orth.sp`, single-feature `k=1` ReLU wiring hits a 1-polarity ceiling (`40% -> 50%`), bidirectional rank-1 `k=2..4` hits `70%` at `0.000000` drift, and Tasks 1 and 2 hit hard feature-capacity ceilings (`40-60%`).
+4. **Hardware Scope:** All compute evaluations ran `CPU_ISOLATED` (`taskset -c 0-5,9-12`) and open Verilog RTL simulation (`verilator`/`yosys`/`iverilog`); GPU execution remains `NOT_RUN` due to the resident GB10 VFIO GR engine stall on PID 198589.
 
 | Component | Status | Verified Metrics & Honest Boundaries |
 |---|---|---|
-| Phase 1-5 & `OMGN01` Architecture Specs + Validator (`om/contract_check.om`) | **VERIFIED** | `tests/test_contracts.sh` `49/49 PASS`; all 6 amendments + 3-way Meaning-vs-Operator gate anchored in `spec/` |
-| Milestone 0B (`om-kernel`, `OMCR01`, `rns17_reflect`, Lean 4.36.0, `OSC1IR`) | **VERIFIED** | `tests/test_0b.sh` **`51/51 PASS`** (`om_kernel.om` `1,450 LOC < 1,500`); `scripts/lift_0b.sh` PASS (`61` Lean theorems, `sorry_count: 0`, `native_decide_count: 0`, `axioms: [propext, Classical.choice, Quot.sound]`, `broken_model_controls: 14`; binary IR collider `41/45` raw / `100%` of non-equivalent mutants killed) |
-| Astra Cortex Read-Only MCP (`om/astra_cortex_mcp.om`) | **VERIFIED** | `tests/test_cortex_mcp.sh` `34/34 PASS`; live `52/52` library manifest + `1.2 GiB` `C5 frozen/A` SHA-256 parity |
-| Milestone 0C (6-Step Mechanism Proof, `OMUM01`, `OMIA01`, Step 6 Sealed) | **VERIFIED** | `tests/test_0c.sh` `48/48 PASS`; Step 6 unseen sealed **`22/28`** parity (`c5_comp_omia` with `0` `Arm3_xor` collateral vs `c5_comp_naive` `Arm3_xor` collapse `6/6 -> 0/6`); `OMIA01` `74%` MAE reduction |
-| Phase 1 (Two-Branch Zero-Gradient Sorting + Panel B/A Sealed) | **VERIFIED (Honest Delta)** | `tests/test_phase1.sh` `58/58 PASS`; **`1A 4/4 u8/u32 CLEAN`** (`14` silent L11 neurons, `0.018%` of `C5`, zero gradients, `+2/4` cross-`1B`), sealed Panel A **`Ret_cut 4/5`** (`21/28` vs `22/28` baseline, `PAT-013`/`PAT-014` flagged before `OMGN01`), zero-hint **`1B 0/4`** sealed (`0/6` dev across 3 walls), unprotected `1A_NAIVE` `0/4` sort / `0/28` retention |
-| Phase 2 (`C5 <-> Qwen3.6-35B-A3B` Rosetta + 52-Overlay Sealed) | **VERIFIED (`UNIDIRECTIONAL_ONLY`)** | `tests/test_phase2.sh` `39/39 PASS`; sealed top-1 **`UNIDIRECTIONAL_ONLY`** (Fwd `5/6`, Rev `0/6`, RT `1/6`) with **`21.9x..79.1x`** bidirectional causal margin over `40` matched random/shuffled controls (`0/6`), `0.000` collateral, and **`52/52` `Arm2 0/6`**; `OMIA01` 40-run MAE `87%`/`94%` drop; GPU Scope `verdict=NOT_RUN` (`gpu_state=BLOCKED_HARDWARE`, `XID_DELTA=NOT_RUN`, runs `CPU_ISOLATED`, live `:18090` untouched) |
-| Living Cumulative Pattern Engine (`OMPT01`, `docs/PATTERNS.md`) | **VERIFIED** | `tests/test_patterns.sh` **`63/63 PASS`**; **`19`** patterns, `22` causal edges, **`3,232 B`** self-verifying `OMPT01` capsule (`12` confirmed, `1` partial, `2` honestly refuted, `4` pre-registered for Phases 3-4) |
-| Phases 3, 4 (`Omega 1..5`), 5 (`Omega 6`) | **`NOT_RUN`** | Gated behind Wave 3+ using active Wave 2 `OMPT01` guardrails (`gr5..gr19`) |
+| Architecture Specs & Contract Validator (`om/contract_check.om`) | **VERIFIED** | `tests/test_contracts.sh` `49/49 PASS`; all 6 amendments + `OMGN01` / `PHASE5` fail-closed negative controls |
+| Milestone 0B (`om-kernel`, `OMCR01`, `rns17_reflect`, Lean 4.36.0, `OSC1IR`) | **VERIFIED** | `tests/test_0b.sh` **`51/51 PASS`** (`om_kernel.om` `1,450 LOC`); `scripts/lift_0b.sh` PASS (`61` Lean theorems, `0 sorry`, `0 native_decide`, `axioms: [propext, Classical.choice, Quot.sound]`, `14` broken-model NCs; collider `41/45` raw / `100%` non-equiv killed) |
+| Astra Cortex Read-Only MCP (`om/astra_cortex_mcp.om`) | **VERIFIED** | `tests/test_cortex_mcp.sh` `34/34 PASS`; live `52/52` library manifest + `C5 frozen/A` SHA-256 parity |
+| Milestone 0C (6-Step Mechanism Proof, `OMUM01`, `OMIA01`, Step 6 Sealed) | **VERIFIED** | `tests/test_0c.sh` `48/48 PASS`; Step 6 sealed **`22/28`** parity (`c5_comp_omia` vs naive `Arm3_xor` `0/6`); `OMIA01` `74%` MAE drop |
+| Phase 1 (Two-Branch Sorting + Panel B/A Sealed) | **VERIFIED** | `tests/test_phase1.sh` `58/58 PASS`; `1A 4/4 u8/u32 CLEAN` (`14` L11 neurons, `0.018%` C5), `Ret_cut 4/5` flagged (`PAT-013`/`PAT-014`); `1B 0/4` across 3 walls |
+| Phase 2 (`C5 <-> Qwen3.6-35B-A3B` Rosetta + 52-Overlay Sealed) | **VERIFIED** | `tests/test_phase2.sh` `39/39 PASS`; sealed rank-1 `UNIDIRECTIONAL_ONLY` top-1 with `21.9x..79.1x` causal margin over `40` controls, `0.000` collateral, `52/52` `Arm2 0/6`; `OMIA01` `87%/94%` MAE drop |
+| Phase 3 (Zero-Pretraining Circuits + Two-Layer Tensor Geometry + Lean 4.36.0) | **VERIFIED** | `tests/test_phase3.sh` **`38/38 PASS`**; `proofs/TensorGeomLaw.lean` (`39/39` axioms, `0 sorry`, `0 native_decide`, `8` NCs); Layer A hull `4.25%` match + Layer B `W_shared=42`, `L_min=49`; **`134/134`** blind sealed exact (`108/108` `SEMANTIC_REPRESENTATION`) |
+| Dormant-Substrate Experiment (`merged_rh_ns_orth.sp`, Steps A-D) | **VERIFIED** | `tests/test_dormant.sh` **`33/33 PASS`**; TIES `tau=0.022090` (`8.54x`) forensics; `0` nonfinite over `4,096` vocab IDs; `L_min 49->46`; `CLASS_2_DORMANT` reversible `3,136 B` rank-1 `40%->70%` at `0.000000` drift + bit-exact rollback |
+| Phase 4 (`OMGN01` `Omega 0..5` + Live `PAT-014` & `PAT-018` Cures) | **VERIFIED** | `tests/test_phase4.sh` **`48/48 PASS`**; `PAT-014` `v2` **`22/28` (`Ret_cut 5/5`) + `4/4` `CLEAN`**; `PAT-018` rank-2 **`6/6` rev & `6/6` rt (`142x..1,507x` controls, `Arm3 6/6` indented + unindented caveat)**; `10/10` `OMGN01` capsules (`4` permanent refusals) |
+| Phase 5 (`Omega 6` `bwrap` Zero-Checkpoint + Open RISC-V `RV64IM` RTL) | **VERIFIED** | `tests/test_phase5.sh` **`48/48 PASS`**; `bwrap` `6/6 ENOENT`, `delete_checkpoints=0`; **`150/150`** blind sealed exact (`Omega 6` `2,048 B`); **`27/27`** bit-exact native vs open Verilog `RV64IM` RTL (`356M` cycles, `0` traps, broken-RTL NC caught); `63`-run `OMIA01` `67%` MAE drop |
+| Living Pattern Engine (`OMPT01` v4, 9-Class Lattice, 9-Level Ladder) | **VERIFIED** | `tests/test_patterns.sh` **`51/51 PASS`**; **`27`** patterns, `34` edges, **`4,640 B`** self-verifying `OMPT01` v4 capsule (`21` confirmed, `2` partial, `2` honestly refuted, `2` pre-registered) |
 
-## Quick Start: Run Unified Wave 2 Gate (`342/342` Tests + Lean 4.36.0 + `OSC1IR`)
+## Quick Start: Run Unified Wave 3 Gate (`497/497` Tests + Lean 4.36.0 + `OSC1IR`)
 
 ```sh
-# 1. Run all 7 Pure-OM-2 test suites (342/342 checks) + Lean 4.36.0 & binary IR mutant collider
-sh scripts/gate_wave2.sh
+# 1. Run all 11 Pure-OM-2 test suites + Lean 4.36.0 (0B & Phase 3) + OSC1IR mutant collider
+sh scripts/gate_wave3.sh
 
 # 2. Verify repo-root SHA256SUMS manifest and audit/URL/dash linter
 shasum -a 256 -c docs/evidence/SHA256SUMS.txt
 node ~/workspace/omega-harness/cli/dist/receipt-lint-cli.js all README.md docs/MASTER-PLAN.md docs/PATTERNS.md spec/*.md docs/evidence/*.md
-
-# 3. Standalone contract validator build & 49-check run
-timeout 60s ~/.local/bin/omega-inspector scan --strict om/contract_check.om --json
-mkdir -p build && timeout 60s /home/drakestapleton/omega-mv/seed/out/omc < om/contract_check.om > build/contract-check && chmod +x build/contract-check
-timeout 60s sh tests/test_contracts.sh
 ```
-
-## Contract Validator CLI (`build/contract-check`)
-
-| Subcommand | Purpose | Key Negative Controls Enforced |
-|---|---|---|
-| `sha256 <file>` | Pure-OM-2 streaming FIPS 180-4 SHA-256 | Bit-exact parity with `sha256sum` & NIST empty vector |
-| `verify-pin <PIN> [PREFIX]` | Verify pinned read-only files against `PIN` | Rejects 1-bit hash mismatch (`rc=3`), missing file (`rc=4`), orphan SHA-256 or unknown key (`rc=5`) |
-| `pack-omgn01 <in.kv> <out.omgn01>` | Pack exact 256-byte little-endian `OMGN01` capsule + SHA-256 | Rejects malformed schema or hex (`rc=21`) |
-| `check-omgn01 <cap> [parent]` | Verify `OMGN01` integrity, monotonic promotion, and parent chain | Rejects truncated (`rc=20`), 1-byte tamper (`rc=22`), delete flag `0x20` (`rc=26`), missing archive bit (`rc=27`), missing Amendment #4 reflector cert (`rc=28`), retention/capability regression (`rc=29`/`30`), zero gain (`rc=31`), non-promoted parent (`rc=35`), hash/score chain break (`rc=37`/`38`) |
-| `check-phase1 <manifest.kv> [PIN]` | Enforce Phase 1 Branch `1A_GUIDED` vs `1B_INDEPENDENT` rules | Rejects 28 algorithmic/gradient/example leak tokens in Branch 1B (`rc=18`), `examples_count > 0` in 1B (`rc=17`), `gradients_used=1` (`rc=15`), sealed custody leak (`rc=16`), PIN drift (`rc=12`/`13`) |
-| `check-phase5 <manifest.kv> [PIN]` | Enforce Phase 5 non-destructive isolated reconstruction | Rejects `delete_checkpoints=1` (`rc=41`), archive compromised (`rc=42`), sandbox checkpoint visibility (`rc=44`), RISC-V RTL digest mismatch (`rc=50`), destructive tokens (`rm -rf`/`unlink`/`shred`, `rc=51`) |
 
 ## Repository Layout
 
 | Path | Role |
 |---|---|
 | `PIN` | Immutable SHA-256 pins for `omc`, `C5` (`frozen/A`), `rsi-raw`, `merges4096.bin`, `C3`, `C4`, `C6` |
-| `docs/MASTER-PLAN.md` | Full Immortal Omega architecture, all 6 amendments, 4-layer stack, and wave roadmap |
-| `docs/PATTERNS.md` | Living Cumulative Pattern Atlas (`PAT-001..PAT-019`) + honest pre-registered prediction scorecard |
-| `docs/evidence/` | Verified Wave 1 and Wave 2 open-dev & unseen sealed receipts, TSV tables, `patterns.ompt01` (`3,232 B`), and `SHA256SUMS.txt` |
-| `spec/OMCR01.md` | Frozen `om-kernel` `.omb` certificate and `.oml` crumb ledger protocol |
-| `spec/OMUM01.md` | Weight-free Universal Mechanism IR + 4-point Boolean fingerprint + `CXNEUR01` bindings |
-| `spec/OMIA01.md` | Explicit 7-dimension Cumulative Interference Atlas + online predictor |
-| `spec/OMPT01.md` | Self-verifying binary pattern table & executable guardrail contract (`OMPT01`) |
-| `spec/PHASE1_SORT.md` | Phase 1 isolated two-branch (`1A_GUIDED` vs `1B_INDEPENDENT`) sorting synthesis contract |
-| `spec/PHASE2_ROSETTA.md` | Phase 2 bidirectional `C5 <-> Qwen3.6` causal Rosetta Stone + controls + Meaning-vs-Operator gate |
-| `spec/PHASE3_SYNTH.md` | Phase 3 reverse-designed zero-pretraining neural circuits + `.omb` proof contract |
-| `spec/OMGN01.md` | Cumulative `Omega 1..6` 256-byte monotonic zero-regression promotion capsule |
-| `spec/PHASE5_IMMORTAL.md` | Phase 5 non-destructive isolated reconstruction + open RISC-V RTL replay contract |
-| `om/contract_check.om` | Pure Seeded OM-2 executable contract validator (`build/contract-check`) |
-| `om/om_kernel.om`, `om/crumb_ledger.om`, `om/rns17_reflect.om` | Milestone 0B frozen logical kernel (`1,450 LOC`), ledger, and 17-prime RNS reflector |
-| `om/astra_cortex_mcp.om` | Read-only Pure-OM-2 Astra Cortex MCP server |
-| `om/cortex_ir.om`, `om/atlas_omia.om`, `om/p0c_*.om` | Milestone 0C mechanism extraction (`OMUM01` v1/v2), reconstruction, composition, transfer, and 3-arm probe |
-| `om/p1_primitives.om`, `om/p1_sort_synth.om` | Phase 1 zero-gradient 14-neuron sorting synthesizer, 5 non-sorting primitives, and `OMDL01` delta engine |
-| `om/p2_qwen_probe.om`, `om/p2_rosetta.om` | Phase 2 exact-FP8 40-layer Qwen3.6 probe and bidirectional `C5 <-> Qwen3.6` Rosetta overlay engine |
-| `om/pattern_miner.om`, `om/patterns_data.om` | Living `OMPT01` pattern miner and zero-dependency Pure-OM-2 native guardrail data module |
-| `proofs/OmKernelLaw.lean`, `proofs/RnsSoundness.lean` | Milestone 0B independent Lean 4.36.0 formal proofs (`0 sorry`, `0 native_decide`, `14` negative controls) |
-| `scripts/gate_wave1.sh`, `scripts/gate_wave2.sh`, `scripts/lift_0b.sh` | Unified Wave 1 (`222/222`) and Wave 2 (`342/342`) gates plus `OSC1IR -> Lean 4` lift & mutant collider |
-| `tests/test_*.sh` | All 7 Pure-OM-2 test suites (`contracts`, `0b`, `cortex_mcp`, `0c`, `phase1`, `phase2`, `patterns`: `342/342`) |
+| `docs/MASTER-PLAN.md`, `docs/PATTERNS.md` | Full Immortal Omega architecture and Living Cumulative Pattern Atlas (`PAT-001..PAT-027`) |
+| `docs/evidence/` | Verified Wave 1, 2, 3, and Dormant open-dev & blind sealed receipts, TSVs, `patterns.ompt01` (`4,640 B`), and `SHA256SUMS.txt` |
+| `spec/` | Canonical wire & protocol specs (`OMCR01`, `OMUM01`, `OMIA01`, `OMPT01`, `OMGN01`, `PHASE1..5`) |
+| `om/` | Pure Seeded `OM-2` sources (`om_kernel`, `crumb_ledger`, `rns17_reflect`, `contract_check`, `astra_cortex_mcp`, `cortex_ir`, `atlas_omia`, `p0c_*`, `p1_*`, `p2_*`, `tensor_geom`, `p3_reverse_synth`, `p_dormant_probe`, `p4_lineage`, `p5_rv64_emit`, `p5_immortal_recon`, `pattern_miner`, `patterns_data`) |
+| `rtl/` | Open-source synthesizable Verilog `RV64IM` core (`rtl/rv64_om_core.v`) and testbench (`rtl/tb_rv64_om_core.v`) |
+| `proofs/` | Independent Lean 4.36.0 formal proofs (`OmKernelLaw.lean`, `RnsSoundness.lean`, `TensorGeomLaw.lean`; `0 sorry`, `0 native_decide`) |
+| `scripts/` | Unified gates (`gate_wave1.sh`, `gate_wave2.sh`, `gate_wave3.sh`, `lift_0b.sh`, `run_phase5.sh`) |
+| `tests/` | All 11 automated Pure-OM-2 test suites (`contracts`, `0b`, `cortex_mcp`, `0c`, `phase1`, `phase2`, `phase3`, `dormant`, `phase4`, `phase5`, `patterns`) |
 
 ## License
 
