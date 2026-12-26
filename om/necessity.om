@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Local computational necessity overlay on OMPT01 v1.
 note fold is provenance, not a global label. This does not alter the
 note primary pattern registry. Only the nine observations in the
