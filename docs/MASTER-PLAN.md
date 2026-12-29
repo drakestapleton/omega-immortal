@@ -100,7 +100,7 @@ Live read-only verification in `wsp-bind-64/cell/library/` (32-file manifest) an
 
 ## Execution Order & Single-Milestone Finish Rules
 
-Each milestone closes completely (code, tests, negative controls, independent `@verifier` audit, receipt lint, SHA-256 manifest, commit, Interplane-first landing, GitHub sync) before the next wave begins:
+Each milestone closes completely (code, tests, negative controls, independent `@verifier` audit, receipt lint, SHA-256 manifest, commit, Forge-first landing, GitHub sync) before the next wave begins:
 
 1. **Wave 1 (Active):** Milestone 0B (`om-kernel`, `OMCR01`, `rns17_reflect`, Lean 4 proofs) + Milestone 0C (6-step mechanism proof, 3-arm Meaning-vs-Operator probe, `OMUM01`, `OMIA01`) + Phase 1-5 Contracts & Pure-OM-2 `contract_check.om`.
 2. **Wave 2 (`NOT_RUN`):** Phase 1 Sorting Synthesis across isolated Branches `1A_GUIDED` and `1B_INDEPENDENT` -> `Omega 2` promotion capsule.
